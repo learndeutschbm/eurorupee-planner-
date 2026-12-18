@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EuroRupee Planner</title>
+<meta name="theme-color" content="#0E2A55">
+<link rel="manifest" href="go.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:#0E2A55;color:#F3F6FB;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:24px 16px}
+main{width:100%;max-width:420px;text-align:center}
+img{width:96px;height:96px;border-radius:24px;box-shadow:0 18px 40px -18px #000}
+h1{font-size:28px;line-height:1.15;margin:18px 0 6px}
+p{margin:8px 0;color:#C9D4E8}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;margin-top:18px;border-radius:999px;background:#E6B53A;color:#0E2A55;font-weight:700;text-decoration:none}
+.btn:focus-visible{outline:3px solid #F3F6FB;outline-offset:3px}
+ol{text-align:left;margin:18px auto 0;padding-left:22px;max-width:340px;color:#DDE5F2}
+li{margin:6px 0}
+small{display:block;margin-top:18px;color:#9FB0CC}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <img src="icon-192.png" alt="">
+  <h1>EuroRupee Planner</h1>
+  <p id="msg">The planner now lives at this site's main address and updates by itself.</p>
+  <a class="btn" href="./">Open EuroRupee Planner</a>
+  <ol id="how">
+    <li>Open it in Chrome and tap <b>Install</b> when asked, or tap <b>⋮</b>, then <b>Add to Home screen</b>.</li>
+    <li>In the new app, restore your backup once: <b>⋯</b>, then <b>Backup &amp; data</b>, then <b>Restore from backup</b>.</li>
+    <li>Remove the old <b>EuroRupee AI</b> icon from your home screen.</li>
+  </ol>
+  <small>Your data stays on your phone. AI features use your own key.</small>
+</main>
+<script>
+{
+  /* Opened from the old home-screen icon: go straight to the planner. */
+  const asApp = matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: minimal-ui)").matches || navigator.standalone === true;
+  if (asApp) {
+    document.getElementById("msg").textContent = "Opening your planner…";
+    location.replace("./");
+  }
+}
+</script>
+</body>
+</html>

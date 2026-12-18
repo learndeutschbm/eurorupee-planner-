@@ -1,0 +1,29 @@
+{
+  "id": "./go.html",
+  "name": "EuroRupee Planner",
+  "short_name": "EuroRupee",
+  "description": "Opens EuroRupee Planner, your money planner in euro and rupee.",
+  "start_url": "./go.html",
+  "scope": "./go.html",
+  "display": "standalone",
+  "background_color": "#0E2A55",
+  "theme_color": "#0E2A55",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
