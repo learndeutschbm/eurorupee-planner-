@@ -168,6 +168,8 @@
 .qa-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .qa-chips .chip{border:1px solid var(--line);background:var(--field);color:var(--text);border-radius:999px;padding:8px 12px;font:500 13px/1.2 var(--font);cursor:pointer}
 .qa-chips .chip.on{background:var(--text);color:var(--bg);border-color:transparent}
+.qa-chips:empty{display:none}.qa-chips .chip{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qa-chips .chip small{margin-left:6px;color:var(--muted);font-weight:500}.qa-chips .nm-l{font:500 12px/1.2 var(--font);color:var(--muted);align-self:center;margin-right:2px}
 .dt-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 10px;margin:2px 0 8px}
 .dt-head b{font:700 28px/1.1 var(--font-num,var(--font))}.dt-head span{color:var(--text2);font:500 13px var(--font)}
 .dt-ch{font:600 12.5px var(--font);padding:3px 8px;border-radius:99px;background:color-mix(in oklab,var(--text) 7%,transparent)}
@@ -2940,8 +2942,10 @@ const csym = () => getCurrency().sym;
 const fmt = n => {
   const c = getCurrency();
   const num = Number(n||0);
-  return (num<0?"−":"") + c.sym + Math.abs(num).toLocaleString(c.locale,{maximumFractionDigits:2});
+  return (num<0?"−":"") + c.sym + Math.abs(num).toLocaleString(c.locale,{minimumFractionDigits:fmtCents(num)?2:0, maximumFractionDigits:2});
 };
+/* amounts with cents always show two decimals (€3,50, not €3,5); whole amounts stay whole (€12) */
+function fmtCents(v){ return Math.round(Math.abs(Number(v)||0)*100)%100!==0; }
 /* big figures: whole part counts up, decimals sit smaller and quieter */
 function moneyHTML(n){
   const c = getCurrency();
@@ -3018,7 +3022,7 @@ function cv(x, f){
   return n*fxRate(x.cur, main);                     // otherwise today's rate
 }
 const curDef = code => CURRENCIES.find(c=>c.code===code) || getCurrency();
-function fmtIn(n, code){ const c=curDef(code), v=Number(n||0); return (v<0?"−":"")+c.sym+Math.abs(v).toLocaleString(c.locale,{maximumFractionDigits:2}); }
+function fmtIn(n, code){ const c=curDef(code), v=Number(n||0); return (v<0?"−":"")+c.sym+Math.abs(v).toLocaleString(c.locale,{minimumFractionDigits:fmtCents(v)?2:0, maximumFractionDigits:2}); }
 /* an entry's amount as the person typed it, plus what it counts as in the main currency */
 function fmtE(x, f){
   f = f||"amt";
@@ -4431,33 +4435,33 @@ function partnerHTML(){ const P=PARTNER(), y=new Date().getFullYear(), Y=partner
   const A=D?planPayoff(D, base*fx, true):null, B=D&&avg>0?planPayoff(D, (base+avg)*fx, true):null, md=x=>x&&x.months!==Infinity?x.date.toLocaleDateString("en-GB",{month:"long",year:"numeric"}):"—";
   const W=340, H=130, bw=(W-12)/12-6;
   const bars=M.map((m,i)=>{ const x=6+i*((W-12)/12)+3, h=m.in>0?Math.max(3,(m.in/max)*(H-40)):0, top=H-22-h, ym=monthKey(m.s);
-    return `<g class="ov-mb" role="button" tabindex="0" onclick="dtOpen('m','${ym}')"><rect x="${x-2}" y="0" width="${bw+4}" height="${H}" fill="transparent"/><title>${m.s.toLocaleDateString("en-GB",{month:"long",year:"numeric"})}: ${fmt(m.in)} from ${escapeHtml(P.name)}${m.out>0?`, ${fmt(m.out)} you sent her`:""}</title>${h?`<path d="M${x},${H-22} V${top+4} a4,4 0 0 1 4,-4 h${bw-8} a4,4 0 0 1 4,4 V${H-22} Z" class="ov-sp"/>`:""}${m.in===max&&m.in>0?`<text x="${x+bw/2}" y="${top-5}" text-anchor="middle" class="ov-vl">${escapeHtml(fmtShort(m.in))}</text>`:""}<text x="${x+bw/2}" y="${H-6}" text-anchor="middle" class="ov-ax">${m.s.toLocaleDateString("en-GB",{month:"narrow"})}</text></g>`; }).join("");
+    return `<g class="ov-mb" role="button" tabindex="0" onclick="dtOpen('m','${ym}')"><rect x="${x-2}" y="0" width="${bw+4}" height="${H}" fill="transparent"/><title>${m.s.toLocaleDateString("en-GB",{month:"long",year:"numeric"})}: ${fmt(m.in)} from ${escapeHtml(P.name)}${m.out>0?`, ${fmt(m.out)} you sent back`:""}</title>${h?`<path d="M${x},${H-22} V${top+4} a4,4 0 0 1 4,-4 h${bw-8} a4,4 0 0 1 4,4 V${H-22} Z" class="ov-sp"/>`:""}${m.in===max&&m.in>0?`<text x="${x+bw/2}" y="${top-5}" text-anchor="middle" class="ov-vl">${escapeHtml(fmtShort(m.in))}</text>`:""}<text x="${x+bw/2}" y="${H-6}" text-anchor="middle" class="ov-ax">${m.s.toLocaleDateString("en-GB",{month:"narrow"})}</text></g>`; }).join("");
   const L=partnerList().slice().sort((a,b)=>b.date.localeCompare(a.date));
   return `<div>
-    <div class="ov-tiles"><div class="ov-tile ok"><small>${escapeHtml(P.name)} sent · ${y}</small><b>${fmt(Y.in)}</b><span>${Y.out>0?`you sent her ${fmt(Y.out)} · net ${fmt(Y.net)}`:"towards your debt"}</span></div>
+    <div class="ov-tiles"><div class="ov-tile ok"><small>${escapeHtml(P.name)} sent · ${y}</small><b>${fmt(Y.in)}</b><span>${Y.out>0?`you sent back ${fmt(Y.out)} · net ${fmt(Y.net)}`:"towards your debt"}</span></div>
       <div class="ov-tile"><small>This month</small><b>${fmt(mt.in)}</b><span>${avg>0?`about ${fmt(avg)} a month lately`:"nothing yet"}</span></div></div>
-    <div class="card" style="padding:16px;margin-top:12px"><div class="card-t"><span class="ti">${ic("calendar","s")}</span>Her help each month</div>
-      ${M.some(m=>m.in>0)?`<svg viewBox="0 0 ${W} ${H}" class="ov-svg" role="img" aria-label="Money from ${escapeHtml(P.name)} each month"><line x1="0" x2="${W}" y1="${H-22}" y2="${H-22}" class="ov-base"/>${bars}</svg><p class="hint">Last 12 months. Tap a month to see it.</p>`:`<p class="hint">Nothing yet. Her transfers in your statements are picked up by themselves, or add one below.</p>`}</div>
+    <div class="card" style="padding:16px;margin-top:12px"><div class="card-t"><span class="ti">${ic("calendar","s")}</span>Help each month</div>
+      ${M.some(m=>m.in>0)?`<svg viewBox="0 0 ${W} ${H}" class="ov-svg" role="img" aria-label="Money from ${escapeHtml(P.name)} each month"><line x1="0" x2="${W}" y1="${H-22}" y2="${H-22}" class="ov-base"/>${bars}</svg><p class="hint">Last 12 months. Tap a month to see it.</p>`:`<p class="hint">Nothing yet. Their transfers in your statements are picked up by themselves, or add one below.</p>`}</div>
     ${D?`<div class="card" style="padding:16px;margin-top:12px"><div class="card-t"><span class="ti">${ic("target","s")}</span>Together</div>
       <div class="rrow"><span>Debt-free with your plan</span><b>${md(A)}</b><b></b></div>
       ${B?`<div class="rrow"><span>If ${escapeHtml(P.name)} keeps sending about ${fmt(avg)} a month</span><b style="color:#1E7E46">${md(B)}</b><b></b></div>
-      ${A&&B&&A.months!==Infinity&&B.months!==Infinity&&A.months>B.months?`<p class="hint">${A.months-B.months} months sooner, together. Her help changes every month, so this is only a guide.</p>`:""}`:`<p class="hint">When she sends money, this shows how much sooner you're debt-free together.</p>`}</div>`:""}
-    <div class="card" style="padding:16px;margin-top:12px"><div class="pt-s">Add money she sent</div>
+      ${A&&B&&A.months!==Infinity&&B.months!==Infinity&&A.months>B.months?`<p class="hint">${A.months-B.months} months sooner, together. Their help changes every month, so this is only a guide.</p>`:""}`:`<p class="hint">When they send money, this shows how much sooner you're debt-free together.</p>`}</div>`:""}
+    <div class="card" style="padding:16px;margin-top:12px"><div class="pt-s">Add money they sent</div>
       <p class="hint" style="margin:2px 0 8px">Only needed if it isn't in a statement yet. When the statement comes, it replaces what you typed, so nothing is counted twice.</p>
       <div class="row"><input id="phAmt" type="number" inputmode="decimal" placeholder="Amount" aria-label="Amount"><select id="phCur" aria-label="Currency" style="max-width:90px"><option>EUR</option><option>INR</option></select></div>
       <div class="row"><input id="phDate" type="date" value="${ymd(new Date())}" aria-label="Date"><input id="phNote" placeholder="Note (optional)" maxlength="60" aria-label="Note"></div>
       <label class="fl" for="phAcc">Into account</label><select id="phAcc" style="width:100%">${accOptions(payFromDefault("EUR"))}</select>
       <button class="btn lime" style="margin-top:10px;width:100%" onclick="partnerAddForm()">${ic("plus","s")}Save</button>
       ${L.length?`<div class="pt-s" style="margin:14px 0 4px">Typed by you</div>${L.slice(0,8).map(p=>`<div class="due-li"><span>${fmtIn(p.amt,p.cur)}<small>${new Date(p.date+"T00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}${p.acc&&accName(p.acc)?" · into "+escapeHtml(accName(p.acc)):""}${p.note?" · "+escapeHtml(p.note):""}</small></span><button class="xb" onclick="partnerDel('${p.id}')" aria-label="Delete">${ic("x","s")}</button></div>`).join("")}`:""}</div>
-    <details class="card" style="padding:16px;margin-top:12px"><summary class="pt-s" style="cursor:pointer">Her name</summary>
-      <label class="fl" for="pnName">Name</label><input id="pnName" value="${escapeHtml(P.set?P.name:"")}" placeholder="Her first name" maxlength="30" style="width:100%">
-      <label class="fl" for="pnBank">Full name as your bank writes it</label><input id="pnBank" value="${escapeHtml(P.set?P.bank:"")}" placeholder="Her full name, as on bank statements" maxlength="60" style="width:100%">
+    <details class="card" style="padding:16px;margin-top:12px"><summary class="pt-s" style="cursor:pointer">Their name</summary>
+      <label class="fl" for="pnName">Name</label><input id="pnName" value="${escapeHtml(P.set?P.name:"")}" placeholder="First name" maxlength="30" style="width:100%">
+      <label class="fl" for="pnBank">Full name as your bank writes it</label><input id="pnBank" value="${escapeHtml(P.set?P.bank:"")}" placeholder="Full name, as on bank statements" maxlength="60" style="width:100%">
       <p class="hint">Transfers from or to this name in your statements are counted here, not as spending or income.</p>
       <button class="btn sm" onclick="partnerNameSave()">Save</button></details>
   </div>`; }
 function partnerAddForm(){ const a=Number($("#phAmt").value); if(!(a>0)){ $("#phAmt").focus(); return; }
   partnerAdd({amt:a, cur:$("#phCur").value, date:$("#phDate").value, note:$("#phNote").value.trim(), acc:$("#phAcc").value}); render(); showSub("plan","wife"); }
-function partnerNameSave(){ const n=$("#pnName").value.trim(), b=$("#pnBank").value.trim()||n; if(!n){ $("#pnName").focus(); showSave("Type her name first"); return; } localStorage.setItem("partner_v1", JSON.stringify({name:n, bank:b})); const r=partnerRetag(); showSave(r?`Saved · ${r} statement rows moved to ${n}`:"Saved"); render(); showSub("plan","wife"); }
+function partnerNameSave(){ const n=$("#pnName").value.trim(), b=$("#pnBank").value.trim()||n; if(!n){ $("#pnName").focus(); showSave("Type their name first"); return; } localStorage.setItem("partner_v1", JSON.stringify({name:n, bank:b})); const r=partnerRetag(); showSave(r?`Saved · ${r} statement rows moved to ${n}`:"Saved"); render(); showSub("plan","wife"); }
 
 /* ===== QUICK ADD (gold + button, home-screen shortcut) ===== */
 let qaMode="spend", qaSrc="bonus";
@@ -4466,19 +4470,53 @@ function qaRecent(){ const t=new Date(), m={};
     const key=nm.toLowerCase(), e=m[key]||(m[key]={n:nm, c:0, cat:s.cat||"other", amts:[], cur:s.cur}); e.c++; if(!s.sid) e.amts.push(Number(s.amt)); }); }
   return Object.values(m).sort((a,b)=>b.c-a.c).slice(0,8); }
 function openQuickAdd(mode){ qaMode=mode||"spend"; qaBuild(); openModal("qaModal"); }
-function qaBuild(){ const main=getCurrency().code, R=qaRecent(), earn=qaMode==="earn";
+function qaBuild(){ _nmIdx=null; const main=getCurrency().code, R=qaRecent(), earn=qaMode==="earn";
   const pn=(typeof PARTNER==="function")?PARTNER().name:"";
   const srcs=[["bonus","Bonus / incentive"],["refund","Refund"]].concat(pn?[["partner","From "+pn]]:[]).concat([["gift","Gift"],["other","Other"]]);
   $("#qaTitle").textContent = earn ? "Money in" : "Add a spend";
   $("#qaBody").innerHTML = `<div class="ov-per qa-mode" role="radiogroup" aria-label="Spent or received"><button type="button" class="${earn?"":"on"}" onclick="qaMode='spend';qaBuild()">Spent</button><button type="button" class="${earn?"on":""}" onclick="qaMode='earn';qaBuild()">Money in</button></div>
     <input id="qaAmt" class="qa-amt" type="number" inputmode="decimal" placeholder="0.00" aria-label="Amount">${curPick("qaCur","qaAmt")}
-    <input id="qaName" placeholder="${earn?"What is it? (optional)":"What was it? e.g. Lidl"}" maxlength="40" autocomplete="off" style="width:100%;margin-top:10px">
+    <input id="qaName" placeholder="${earn?"What is it? (optional)":"What was it? Start typing, e.g. Lidl"}" maxlength="40" autocomplete="off" style="width:100%;margin-top:10px" oninput="nmType('qa')">
     ${earn?`<div class="qa-chips">${srcs.map(([v,l])=>`<button type="button" class="chip ${qaSrc===v?"on":""}" onclick="qaSrc='${v}';this.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));this.classList.add('on')">${escapeHtml(l)}</button>`).join("")}</div>`
-      :`${R.length?`<div class="qa-chips" aria-label="Your usual spends">${R.map((r,i)=>`<button type="button" class="chip" onclick="qaPick(${i})">${escapeHtml(r.n)}</button>`).join("")}</div>`:""}
+      :`<div class="qa-chips" id="qaSug" aria-label="Suggestions">${nmSugHTML("qa", nmUsual())}</div>
       <label class="fl">Category</label>${iconSelect("qaCat", currentSpendCat||"food", CATEGORIES.filter(c=>!c.hide))}`}
     <label class="fl" for="qaAcc">${earn?"Received into":"Paid from"}</label><select id="qaAcc" style="width:100%">${accOptions(payFromDefault(main))}</select>
     <label class="fl" for="qaDay">Day</label><input id="qaDay" type="date" value="${ymd(new Date())}" style="width:100%">`;
   window._qaR=R; cpUpdate("qaCur"); }
+/* ===== suggestions while typing what a spend was: your own past spends and statement rows, grouped like Focus places ===== */
+const NM_F={qa:{name:"qaName", amt:"qaAmt", cat:"qaCat", cur:"qaCur", acc:"qaAcc", box:"qaSug"}, sp:{name:"spendName", amt:"spendAmt", cat:"spendCat", cur:"spCur", acc:"spFrom", box:"spSug"}};
+const NM_SKIP_CAT=["rent","emi","sent","own","partner","cash"], NM_SKIP_RE=/^(sent to|transfer|to |card bill|cash withdrawal)/i;
+let _nmIdx=null;
+function nmWords(s){ const w=String(s||"").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]+/g," ").split(/\s+/).filter(Boolean);
+  return w.concat(w.filter(x=>/^(cantine|kantine|canteen|mensa)$/.test(x)).map(()=>"canteen")); }
+function nmIndex(){ if(_nmIdx) return _nmIdx; const t=new Date(), from=ymd(addDays(t,-120)), main=getCurrency().code, m={}; let SA=null;
+  const accOf=x=>{ if(x.acc) return x.acc; if(!x.sid) return ""; if(!SA){ SA={}; try{ stStore().forEach(r=>SA[r.id]=r.acc); }catch(e){} } return (accList().find(a=>a.name===SA[x.sid])||{}).id||""; };
+  const top=o=>{ const e=Object.entries(o).sort((a,b)=>b[1]-a[1])[0]; return e?e[0]:""; };
+  ovSpends(addDays(t,-365),t).forEach(x=>{ if(!x.plain && !x.sid) return; if(NM_SKIP_CAT.includes(x.c)) return; const nm=String(x.n||"").trim(); if(!nm || nm.length>40 || NM_SKIP_RE.test(nm)) return;
+    const k=foKey(nm); if(k==="other") return; const e=m[k]||(m[k]={names:{}, c:0, c4:0, last:"", cats:{}, curs:{}, accs:{}, amts:[]}), cu=x.cur||main, a=accOf(x);
+    e.c++; if(x.d>=from) e.c4++; e.names[nm]=(e.names[nm]||0)+1; if(x.d>e.last) e.last=x.d; e.cats[x.c]=(e.cats[x.c]||0)+1; e.curs[cu]=(e.curs[cu]||0)+1; if(a) e.accs[a]=(e.accs[a]||0)+1; e.amts.push({d:x.d, a:x.a, cur:cu}); });
+  _nmIdx=Object.values(m).map(e=>{ const n=foNice(top(e.names)), cur=top(e.curs);
+    return {n, w:nmWords(Object.keys(e.names).join(" ")), c:e.c, c4:e.c4, last:e.last, cat:top(e.cats)||"other", cur, acc:top(e.accs),
+      amts:[...new Set(e.amts.filter(v=>v.cur===cur && v.a>0).sort((a,b)=>b.d.localeCompare(a.d)).map(v=>+v.a.toFixed(2)))].slice(0,3)}; });
+  return _nmIdx; }
+function nmUsual(){ return nmIndex().filter(e=>e.c4>0).sort((a,b)=>b.c4-a.c4||b.last.localeCompare(a.last)).slice(0,8); }
+function nmMatch(q){ const qw=nmWords(q).slice(0, String(q).trim().split(/\s+/).length), qs=qw.join(" "); if(!qs) return [];
+  return nmIndex().map(e=>{ const nw=nmWords(e.n).join(" "), all=e.w; const r = nw.startsWith(qs)||(" "+all.join(" ")).includes(" "+qs) ? 3 : qw.every(w=>all.some(x=>x.startsWith(w))) ? 2 : (qs.length>=3 && all.join(" ").includes(qs)) ? 1 : 0; return r?{e,r}:null; })
+    .filter(Boolean).sort((a,b)=>b.r-a.r || b.e.c-a.e.c || b.e.last.localeCompare(a.e.last)).slice(0,6).map(x=>x.e); }
+function nmSugHTML(ctx, L){ window._nmS=window._nmS||{}; window._nmS[ctx]=L;
+  return L.map((e,i)=>`<button type="button" class="chip" onmousedown="event.preventDefault()" onclick="nmPick('${ctx}',${i})">${escapeHtml(e.n)}${e.amts.length?`<small>${escapeHtml(fmtIn(e.amts[0],e.cur))}</small>`:""}</button>`).join(""); }
+function nmType(ctx){ const F=NM_F[ctx], inp=$("#"+F.name), box=$("#"+F.box); if(!inp||!box) return;
+  if((ctx==="sp" && dMode==="earn") || (ctx==="qa" && qaMode==="earn")){ box.innerHTML=""; return; }
+  const q=inp.value.trim(); box.innerHTML = q ? nmSugHTML(ctx, nmMatch(q)) : (ctx==="qa" ? nmSugHTML(ctx, nmUsual()) : ""); }
+function nmPick(ctx, i){ const e=((window._nmS||{})[ctx]||[])[i], F=NM_F[ctx]; if(!e) return; const has=(s,v)=>s && [...s.options].some(o=>o.value===v);
+  $("#"+F.name).value=e.n;
+  if(document.getElementById(F.cat) && CATEGORIES.some(c=>c.v===e.cat)) selectEsel(F.cat, e.cat, {stopPropagation(){}});
+  const cs=$("#"+F.cur); if(cs && has(cs, e.cur)){ cs.value=e.cur; cpUpdate(F.cur); }
+  const as=$("#"+F.acc); if(as){ const id=has(as, e.acc) ? e.acc : payFromDefault(e.cur||getCurrency().code); if(has(as, id)) as.value=id; }
+  const am=$("#"+F.amt); if(am && !am.value && e.amts.length===1) am.value=e.amts[0];
+  $("#"+F.box).innerHTML = e.amts.length ? `<span class="nm-l">${e.amts.length>1?"Last amounts":"Last amount"}</span>${e.amts.map(v=>`<button type="button" class="chip" onclick="nmAmt('${ctx}',${v})">${escapeHtml(fmtIn(v,e.cur))}</button>`).join("")}` : "";
+  if(am && !am.value) am.focus(); }
+function nmAmt(ctx, v){ const F=NM_F[ctx], am=$("#"+F.amt); if(!am) return; am.value=v; cpUpdate(F.cur); am.focus(); }
 function qaPick(i){ const r=(window._qaR||[])[i]; if(!r) return; $("#qaName").value=r.n; const sel=document.getElementById("qaCat"); if(sel && CATEGORIES.some(c=>c.v===r.cat)) selectEsel("qaCat", r.cat, {stopPropagation(){}});
   const a=r.amts; if(a.length && a.every(v=>v===a[0])) $("#qaAmt").value=a[0]; if(r.cur && $("#qaCur")){ $("#qaCur").value=r.cur; cpUpdate("qaCur"); $("#qaAcc").value=payFromDefault(r.cur); } }
 function qaSave(){
@@ -5317,7 +5355,8 @@ function renderDaily(){
             <button class="${dMode==='spend'?'on':''}" onclick="setDMode('spend')" role="radio" aria-checked="${dMode==='spend'}">Spent</button>
             <button class="${dMode==='earn'?'on':''}" onclick="setDMode('earn')" role="radio" aria-checked="${dMode==='earn'}">Earned</button>
           </div>
-          <div class="row"><input id="spendName" placeholder="${dMode==='earn'?'e.g. 3 orders on Meesho':'What did you spend on?'}" autocomplete="off" aria-label="${dMode==='earn'?'What came in?':'What did you spend on?'}" onkeydown="if(event.key==='Enter')$('#spendAmt').focus()"></div>
+          <div class="row"><input id="spendName" placeholder="${dMode==='earn'?'e.g. 3 orders on Meesho':'What did you spend on?'}" autocomplete="off" aria-label="${dMode==='earn'?'What came in?':'What did you spend on?'}" onkeydown="if(event.key==='Enter')$('#spendAmt').focus()" onfocus="_nmIdx=null" oninput="nmType('sp')"></div>
+          <div class="qa-chips" id="spSug" aria-label="Suggestions" style="margin:0 0 10px"></div>
           <div class="row">
             <input id="spendAmt" type="number" inputmode="decimal" placeholder="Amount (${csym().trim()})" aria-label="Amount" onkeydown="if(event.key==='Enter')addSpend()">
             <span id="spendCatWrap" ${dMode==='earn'?'hidden':''}>${iconSelect("spendCat", currentSpendCat, CATEGORIES.filter(c=>!c.hide), true)}</span>
@@ -5391,7 +5430,7 @@ function setDMode(m){ dMode=m; $$("#dSeg button").forEach((b,i)=>{ const on=(i==
   const w=$("#spendCatWrap"); if(w) w.hidden=(m==="earn");
   const w2=$("#earnSrcWrap"); if(w2) w2.hidden=(m!=="earn");
   const fl=$("#spFromL"); if(fl) fl.textContent = m==="earn"?"Received into":"Paid from";
-  const n=$("#spendName"); if(n){ n.placeholder = m==="earn"?"e.g. 3 orders on Meesho":"What did you spend on?"; n.setAttribute("aria-label", m==="earn"?"What came in?":"What did you spend on?"); n.focus(); } }
+  const n=$("#spendName"); if(n){ n.placeholder = m==="earn"?"e.g. 3 orders on Meesho":"What did you spend on?"; n.setAttribute("aria-label", m==="earn"?"What came in?":"What did you spend on?"); n.focus(); } nmType("sp"); }
 function delDInc(i){ const data=dailyData(viewDate); data.income=dIncOf(data); accUnbook(data.income[i], 1); data.income.splice(i,1); saveDaily(viewDate,data); render(); }
 /* income logged on the Daily page for each day of the week that starts on Monday `mon` */
 function dailyIncomeForWeek(mon){
