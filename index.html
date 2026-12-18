@@ -2644,6 +2644,8 @@ html body #view .hb[onclick*="openPayday"],html[data-theme] body #view .hb[oncli
         <button class="mi" role="menuitem" onclick="closeMenus();openFetch()"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg>Fetch bills from Gmail</button>
         <button class="mi" role="menuitem" onclick="closeMenus();switchToTab('money');showSub('money','ind')"><svg class="ico" aria-hidden="true"><use href="#i-send"/></svg>Send money to India</button>
         <button class="mi" role="menuitem" onclick="closeMenus();switchToTab('goals')"><svg class="ico" aria-hidden="true"><use href="#i-target"/></svg>Savings goals</button>
+        <button class="mi" role="menuitem" onclick="closeMenus();repOpen('year')"><svg class="ico" aria-hidden="true"><use href="#i-calendar-days"/></svg>Salary &amp; reports</button>
+        <button class="mi" role="menuitem" onclick="closeMenus();claudeGuidePdf()"><svg class="ico" aria-hidden="true"><use href="#i-down"/></svg>Guide for Claude (PDF)</button>
         <button class="mi" role="menuitem" onclick="closeMenus();doExportExcel()"><svg class="ico" aria-hidden="true"><use href="#i-sheet"/></svg>Export to Excel</button>
         <button class="mi" role="menuitem" onclick="closeMenus();doExportCSV()"><svg class="ico" aria-hidden="true"><use href="#i-receipt"/></svg>Export as CSV</button>
         <button class="mi" role="menuitem" onclick="closeMenus();openData()"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Backup &amp; data</button>
@@ -2834,6 +2836,7 @@ html body #view .hb[onclick*="openPayday"],html[data-theme] body #view .hb[oncli
       <button class="li" style="width:100%;text-align:left" onclick="replayTour()"><span class="it a"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg></span><span class="gw"><span class="nm" style="display:block">Replay tour</span><span class="mt2" style="display:block">A quick walk through the app</span></span><svg class="ico s" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
       <button class="li" style="width:100%;text-align:left" onclick="openClear()"><span class="it c"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg></span><span class="gw"><span class="nm" style="display:block">Clear all data</span><span class="mt2" style="display:block">Start fresh. This can't be undone</span></span><svg class="ico s" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
     </div>
+    <p class="hint" id="appVer" style="margin:10px 2px 0">App version 46</p>
     <div class="acts"><button class="btn ghost" onclick="closeModal('dataModal')">Close</button></div>
   </div>
 </div>
@@ -4469,7 +4472,8 @@ function renderMoney(){
   const tabs = isSimple() ? [
     {k:"acc", label:"Accounts", icon:"wallet", html:accHTML()+sec("iou","Lend & Owe",iouHTML())},
     {k:"ind", label:"India", icon:"send", html:indHTML()},
-    {k:"stm", label:"Statements", icon:"sheet", html:stHTML()+sec("rep","Reports",repHTML())},
+    {k:"stm", label:"Statements", icon:"sheet", html:stHTML()},
+    {k:"rep", label:"Salary & reports", icon:"receipt", html:repHTML()},
     {k:"loans", label:"Loans & bills", icon:"clipboard", html:loans+ptkFromHTML()+sec("rem","Bill reminders",rem())}] : [
     {k:"acc", label:"Accounts", icon:"wallet", html:accHTML()},
     {k:"ind", label:"India", icon:"send", html:indHTML()},
@@ -4478,7 +4482,7 @@ function renderMoney(){
     {k:"rep", label:"Reports", icon:"receipt", html:repHTML()},
     {k:"iou", label:"Lend & Owe", icon:"banknote", html:iouHTML()},
     {k:"rem", label:"Reminders", icon:"alert", html:rem()}];
-  view(`${pageHead("Accounts, India transfers and reports","Money")}<div class="mt">${ptabs("money",tabs)}</div>`); ptkMount();
+  view(`${pageHead("Accounts, India transfers and reports","Money")}<div class="mt">${ptabs("money",tabs)}</div>`); ptkMount(); setTimeout(()=>ptScrollOn(document.getElementById("pt-money")),0);
 }
 
 /* ===== OVERVIEW: spending and debt, simply ===== */
@@ -4888,6 +4892,10 @@ function renderOverview(){
     <div class="ov-per" role="group" aria-label="Period">${[["this","This month"],["last","Last month"],["year","This year"]].map(([k,l])=>`<button class="${ovPer===k?"on":""}" onclick="ovSet('${k}')">${l}</button>`).join("")}</div>
     <div class="ov-tiles">
       <div class="ov-tile tap" role="button" tabindex="0" onclick="ovGoSpend()" onkeydown="if(event.key==='Enter')ovGoSpend()"><small>Spent · ${escapeHtml(R.label)} ›</small><b>${fmt(tot)}</b><span>≈ ${altT(tot)}</span>${ch!==null?`<em class="${ch>0?"up":"down"}">${ch>0?"▲":"▼"} ${Math.abs(ch)}% vs ${escapeHtml(R.cmp)}</em>`:""}</div>
+      ${(()=>{ const sal=stStore().filter(x=>x.dir==="in" && x.cat==="salary" && x.date>=ymd(R.s) && x.date<=ymd(R.e)), v=sum(sal,x=>x.amt*fxRate(x.cur,getCurrency().code)), last=sal.sort((a,b)=>b.date.localeCompare(a.date))[0];
+        const go=ovPer==="year"?"repOpen('year')":ovPer==="last"?"repOpen('month');repNav(-1)":"repOpen('month')";
+        return `<div class="ov-tile tap" role="button" tabindex="0" onclick="${go}" onkeydown="if(event.key==='Enter'){${go}}"><small>Salary · ${escapeHtml(R.label)} ›</small><b>${v>0?fmt(v):"—"}</b><span>${last?`last paid ${new Date(last.date+"T00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"})}`:"Import your salary account's statement"}</span></div>
+        <div class="ov-tile tap" role="button" tabindex="0" onclick="repOpen('h6')" onkeydown="if(event.key==='Enter')repOpen('h6')"><small>Reports ›</small><b style="font-size:17px">3, 6, 12 months</b><span>salary, spending and PDF</span></div>`; })()}
       <div class="ov-tile debt tap" role="button" tabindex="0" onclick="ovGoDebt()" onkeydown="if(event.key==='Enter')ovGoDebt()"><small>Debt left ›</small><b>${D?inr0(D.total):"—"}</b><span>${D?"≈ "+eurTxt(D.total*fxRate("INR","EUR")):ptkNeedsLoans()?"Load your loans file in Money → Statements":"Add loans in Money → Loans"}</span>${D&&D.monthly?`<em>${inr0(D.monthly)} a month</em>`:""}</div>
     </div>
     ${getJSON("plan_v1",null)?(()=>{ const N=planNums(), PD=planDaily(), neg=N.extra<0, B=planPayoff(N.D, Math.max(0,N.extra)*fxRate(getCurrency().code,"INR"), !neg); return `<div class="card ov-card"><div class="card-t"><span class="ti">${ic("target","s")}</span>Your plan</div>
@@ -5332,7 +5340,7 @@ const SIMPLE_HIDE = {day:["tasks","notes"], week:["goals","reflect","bills"], mo
 const isSimple = () => { try{ return localStorage.getItem("ui_full")!=="1"; }catch(e){ return true; } };
 function applySimple(){ document.documentElement.classList.toggle("simple", isSimple()); const b=$("#simpleMi"); if(b) b.lastChild.textContent = isSimple() ? "Show all sections" : "Simple view"; }
 function toggleSimple(){ closeMenus(); localStorage.setItem("ui_full", isSimple()?"1":"0"); applySimple(); showSave(isSimple()?"Simple view on":"All sections shown"); render(); }
-const SIMPLE_ALIAS={money:{iou:"acc", rep:"stm", rem:"loans"}, plan:{int:"pay", close:"pay", goals:"budget"}};   /* where merged tabs went in simple view */
+const SIMPLE_ALIAS={money:{iou:"acc", rem:"loans"}, plan:{int:"pay", close:"pay", goals:"budget"}};   /* where merged tabs went in simple view */
 function ptabs(id, tabs){
   if(isSimple() && SIMPLE_HIDE[id]){ const k=tabs.filter(t=>!SIMPLE_HIDE[id].includes(t.k)); if(k.length) tabs=k; }
   let cur = subTab[id]; if(isSimple() && SIMPLE_ALIAS[id] && SIMPLE_ALIAS[id][cur]) cur=SIMPLE_ALIAS[id][cur]; if(!isSimple() && cur==="pay") cur="int"; if(!tabs.some(t=>t.k===cur)) cur = tabs[0].k;
@@ -5343,12 +5351,15 @@ function ptabs(id, tabs){
     ${tabs.map(t=>`<div class="pt-panel ${t.split?'split':''}" role="tabpanel" id="pt-${id}-${t.k}" aria-labelledby="pt-${id}-${t.k}-t" data-k="${t.k}" ${t.k===cur?'':'hidden'}>${t.html}</div>`).join("")}
   </div>`;
 }
+/* keep the open tab fully visible when the tab row scrolls sideways */
+function ptScrollOn(card){ const bar=card&&card.querySelector(".ptabs"), ab=bar&&bar.querySelector("button.on"); if(!bar||!ab) return; const l=ab.offsetLeft-bar.offsetLeft, r=l+ab.offsetWidth;
+  if(l<bar.scrollLeft) bar.scrollLeft=Math.max(0,l-8); else if(r>bar.scrollLeft+bar.clientWidth) bar.scrollLeft=r-bar.clientWidth+8; }
 function showSub(id, k, focus){
   let anchor=null; if(isSimple() && SIMPLE_ALIAS[id] && SIMPLE_ALIAS[id][k]){ anchor="sec-"+id+"-"+k; k=SIMPLE_ALIAS[id][k]; } if(!isSimple() && k==="pay") k="int";
   subTab[id]=k; try{ localStorage.setItem("ui_tabs", JSON.stringify(subTab)); }catch(e){}
   if(anchor) setTimeout(()=>{ const el=document.getElementById(anchor); if(el) try{ el.scrollIntoView({block:"start", behavior:"smooth"}); }catch(e){} }, 80);
   const card=document.getElementById("pt-"+id); if(!card) return;
-  card.querySelectorAll(".ptabs button").forEach(b=>{ const on=b.id===`pt-${id}-${k}-t`; b.classList.toggle("on",on); b.setAttribute("aria-selected",on); b.tabIndex=on?0:-1; if(on&&focus) b.focus(); });
+  card.querySelectorAll(".ptabs button").forEach(b=>{ const on=b.id===`pt-${id}-${k}-t`; b.classList.toggle("on",on); b.setAttribute("aria-selected",on); b.tabIndex=on?0:-1; if(on&&focus) b.focus(); }); ptScrollOn(card);
   card.querySelectorAll(".pt-panel").forEach(p=>{ const on=p.dataset.k===k; p.hidden=!on; if(on && window.__ui) window.__ui.cascadeIn(p); });
 }
 function ptKey(e, id){
