@@ -2574,7 +2574,11 @@ html .logo.has-photo,html[data-theme="dark"] .logo.has-photo,[data-theme="dark"]
 .st-row .a{font-family:var(--font-num,var(--font));font-weight:600;text-align:right;white-space:nowrap}.st-row .a.in{color:var(--text2)}
 .st-row select{grid-column:2 / 4;width:100%}
 #pt-money input[type=checkbox]{width:20px!important;height:20px!important;min-height:0!important;flex:none;margin:0;padding:0;-webkit-appearance:checkbox;appearance:auto;accent-color:var(--text2);box-shadow:none;border:0}
-.rrow{display:grid;grid-template-columns:1fr auto auto;gap:12px;padding:8px 0;border-top:1px solid var(--line);font:500 var(--fs-label) var(--font)}.rrow b{font-family:var(--font-num,var(--font));text-align:right;min-width:78px}
+.rrow{display:grid;grid-template-columns:1fr auto auto;gap:12px;padding:8px 0;border-top:1px solid var(--line);font:500 var(--fs-label) var(--font)}
+.rrow.r4{grid-template-columns:1fr auto auto auto;gap:10px}.rrow.r4 b{min-width:60px}.rrow.hd{border-top:0;padding-top:2px;color:var(--muted)}.rrow.hd b{font-weight:500}
+.rrow .rl{display:flex;flex-direction:column;gap:6px;min-width:0}.rrow .rl em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rrow b.pc{min-width:40px;color:var(--muted);font-weight:500}.rrow b.neg{color:var(--coral-ink)}
+html body .qa-chips .chip.on{background:var(--sel)!important;color:var(--on-sel)!important;border-color:transparent!important}
+.rbar{display:block;height:4px;border-radius:2px;background:var(--line);overflow:hidden}.rbar i{display:block;height:100%;border-radius:2px;background:var(--accent)}.rep-hint{margin:8px 0 0}.rrow b{font-family:var(--font-num,var(--font));text-align:right;min-width:78px}
 #remBanner:not([hidden]){display:flex}.ft-row{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid rgba(127,127,127,.18);font:500 var(--fs-label) var(--font)}
 .ft-row .m{flex:1;min-width:0}.ft-row small{display:block;color:var(--muted);font-weight:400}
 .ft-row input{width:20px;height:20px;flex:none}
@@ -2822,7 +2826,7 @@ html body #view .hb[onclick*="openPayday"],html[data-theme] body #view .hb[oncli
     <h3><span class="ti"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg></span>Backup &amp; data</h3>
     <p class="sub">Everything stays on this device. Save a backup file now and then.</p>
     <div class="list">
-      <button class="li" style="width:100%;text-align:left" onclick="doBackup()"><span class="it"><svg class="ico" aria-hidden="true"><use href="#i-down"/></svg></span><span class="gw"><span class="nm" style="display:block">Download backup</span><span class="mt2" style="display:block">One .json file with all your data, loans included. Your AI key, Gmail password and photo stay on this phone</span></span><svg class="ico s" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <button class="li" style="width:100%;text-align:left" onclick="doBackup()"><span class="it"><svg class="ico" aria-hidden="true"><use href="#i-down"/></svg></span><span class="gw"><span class="nm" style="display:block">Download backup</span><span class="mt2" style="display:block">One .json file with all your data, loans included. Your AI key, Gmail password and photo stay on this phone</span></span><svg class="ico s" aria-hidden="true"><use href="#i-chevron-right"/></svg></button><button class="li" style="width:100%;text-align:left" onclick="claudeGuidePdf()"><span class="it"><svg class="ico" aria-hidden="true"><use href="#i-receipt"/></svg></span><span class="gw"><span class="nm" style="display:block">Guide for Claude (PDF)</span><span class="mt2" style="display:block">Give it to Claude with your statements to get one file you load in Money → Statements</span></span><svg class="ico s" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
       <button class="li" style="width:100%;text-align:left" onclick="doExportExcel()"><span class="it"><svg class="ico" aria-hidden="true"><use href="#i-sheet"/></svg></span><span class="gw"><span class="nm" style="display:block">Export to Excel</span><span class="mt2" style="display:block">A .xlsx file with every entry, totals and a monthly summary</span></span><svg class="ico s" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
       <button class="li" style="width:100%;text-align:left" onclick="doExportCSV()"><span class="it"><svg class="ico" aria-hidden="true"><use href="#i-receipt"/></svg></span><span class="gw"><span class="nm" style="display:block">Export as CSV</span><span class="mt2" style="display:block">Every income and spend line in one sheet, for tax or an accountant</span></span><svg class="ico s" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
       <button class="li" style="width:100%;text-align:left" onclick="document.getElementById('restoreFile').click()"><span class="it s"><svg class="ico" aria-hidden="true"><use href="#i-up"/></svg></span><span class="gw"><span class="nm" style="display:block">Restore from backup</span><span class="mt2" style="display:block">Replaces the data on this device</span></span><svg class="ico s" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
@@ -3629,59 +3633,174 @@ function xDel(id){
   xfSave(L.filter(v=>v.id!==id)); render(); if(currentTab==="money") showSub("money","ind");
 }
 
-/* reports: weekly or monthly, on screen and as PDF */
+/* ===== a guide for Claude: give it to Claude with your statements and get back one file this app can load ===== */
+const CL_MSG="Please use the EuroRupee Planner guide to turn my attached statements into one import file.";
+function clWrap(s, w){ const out=[]; let line=""; String(s).split(/\s+/).forEach(word=>{ if(!word) return; if(line && (line+" "+word).length>w){ out.push(line); line=word; } else line=line?line+" "+word:word; }); if(line) out.push(line); return out.length?out:[""]; }
+function claudeGuideLines(){
+  const A=accList(), main=getCurrency().code, today=ymd(new Date()), L=[];
+  const H=s=>L.push({c:[s],size:12,bold:true,gap:10,rule:true,rgb:[0.1,0.35,0.2]});
+  const T=(s,o={})=>clWrap(s, o.w||96).forEach((l,i)=>L.push({c:[(i&&o.hang?o.hang:"")+l], size:o.size||9.5, bold:!!o.bold, rgb:o.rgb}));
+  const B=(s)=>clWrap(s, 92).forEach((l,i)=>L.push({c:[(i?"   ":"-  ")+l], size:9.5}));
+  const C=s=>L.push({c:[s], mono:true, size:8.2});
+  L.push({c:["EuroRupee Planner: guide for Claude"],size:18,bold:true,rgb:[0.1,0.35,0.2]});
+  T(`Made by the app on ${today}. Give this file to Claude together with your bank, card or wallet statements. Claude turns them into one file the app can load.`,{rgb:[0.35,0.42,0.38]});
+  H("For you");
+  ["1.  Open Claude (claude.ai or the Claude app).",
+   "2.  Attach this guide and your statements: PDFs, screenshots, photos, CSV or Excel files.",
+   `3.  Send this message: "${CL_MSG}"`,
+   "4.  Download the .json file Claude makes.",
+   "5.  In EuroRupee Planner open Money > Statements, choose the file, tap Read statements, check the list and tap Save."].forEach(s=>T(s,{hang:"     "}));
+  T("Never put passwords, PINs or full card numbers in the chat. Loading the same file twice does not add anything twice.",{rgb:[0.35,0.42,0.38]});
+  H("For Claude: the task");
+  T(`Read every statement the person attached. Make ONE file in the JSON format at the end of this guide and name it eurorupee-import-${today}.json. Give it as a file to download, not only as text in the chat. Keep the field names exactly as shown: the app reads only these.`);
+  T("After the file, write a short summary: how many transactions per account, the date range, closing balances, and every line you could not read or were not sure about.");
+  H("Accounts in the person's app");
+  if(A.length){ T('Use these exact names in "account" when a statement belongs to one of them:'); A.forEach(a=>B(`${a.name} (${a.cur})`)); }
+  else T("No accounts yet. Use the bank or card name, for example \"Sparkasse\" or \"HDFC credit card\".");
+  T(`For a statement from any other account, use the bank or card name and add that account to "accounts". The app's main currency is ${main}.`);
+  H("Rules for each transaction");
+  ["One entry per real booking line. Leave out opening and closing balance lines, totals, and pending or declined items.",
+   "date: the booking date as YYYY-MM-DD.",
+   "amount: a positive number in the account's currency, with up to 2 decimals. Never negative: dir gives the direction.",
+   'dir: "out" when money leaves the account, "in" when money comes in.',
+   "currency: the 3-letter code, for example EUR, INR, GBP or USD.",
+   "desc: the shop, payee or sender as written, without long reference codes. Up to 90 characters.",
+   "account: one of the names above.",
+   "ref: a unique id for the line. Use the bank's transaction id or reference when shown; otherwise date|amount|the first 20 letters of desc. If two lines have the same date, amount and payee, add |2, |3 to keep them different. The same line in two statements must get the same ref.",
+   'category: one of the categories below. When unsure use "other" for money out and "income" for money in.'].forEach(B);
+  H("Categories");
+  T("Money out:",{bold:true});
+  [["groceries","supermarkets and food shops"],["food","eating out, cafes, canteens, food delivery"],["shopping","clothes, electronics, Amazon and other online shops"],["transport","travel cards, trains, buses, fuel, taxis, flights"],
+   ["bills","phone, internet, electricity, water, insurance"],["subs","subscriptions such as streaming, music, apps"],["rent","rent and home costs"],["health","doctor, pharmacy, gym"],["entertainment","cinema, events, games"],
+   ["emi","loan EMIs and loan repayments"],["sent","money sent to family or to another country"],["cash","cash taken out at an ATM"],["own","money moved to another account of the same person (top-ups, own transfers)"],["other","anything else"]].forEach(([k,v])=>B(`${k}: ${v}`));
+  T("Money in:",{bold:true});
+  [["salary","salary or wages"],["income","refunds, money from other people, interest, anything else"],["own","money from another account of the same person"]].forEach(([k,v])=>B(`${k}: ${v}`));
+  H("Special cases");
+  ['A transfer between two of the person\'s own accounts shows up in both statements: use "own" on both sides.',
+   'Paying a credit card bill: "own" when that card\'s statement is also attached, otherwise "bills".',
+   "Card payments in a foreign currency: use the amount charged in the account's currency.",
+   'When a statement shows the balance at its end, add the account to "accounts" with that balance and "asof" set to the statement end date.',
+   'A credit card statement with an amount due: add it to "bills" with its due date.',
+   "Never guess numbers. If something can't be read, leave it out and mention it in the summary.",
+   "Privacy: no full card or account numbers in desc. The last 4 digits are fine."].forEach(B);
+  H("File format");
+  ['{','  "format": "eurorupee-import",','  "version": 1,','  "source": "Statements sorted by Claude",','  "transactions": [',
+   '    {"date": "2026-12-15", "desc": "Salary ACME GmbH", "amount": 2500.00, "dir": "in",','     "currency": "EUR", "category": "salary", "account": "Main bank", "ref": "BK-88231"},',
+   '    {"date": "2026-12-16", "desc": "Lidl", "amount": 23.45, "dir": "out",','     "currency": "EUR", "category": "groceries", "account": "Main bank", "ref": "2026-12-16|23.45|Lidl"}','  ],',
+   '  "accounts": [','    {"name": "Main bank", "currency": "EUR", "balance": 1234.56, "asof": "2026-12-18"}','  ],',
+   '  "bills": [','    {"name": "Credit card bill", "amount": 120.00, "currency": "EUR", "due": "2027-01-07", "paid": false}','  ]','}'].forEach(C);
+  T('Leave out "accounts" or "bills" when there is nothing for them.',{rgb:[0.35,0.42,0.38]});
+  H("Only when the person asks for them");
+  B('"ious": money lent to or owed by people. Each: {"person": "Name", "dir": "lent" or "owe", "amount": 50, "currency": "EUR", "date": "YYYY-MM-DD", "due": "YYYY-MM-DD", "note": "...", "payments": [{"date": "YYYY-MM-DD", "amount": 20}]}');
+  B('"loans": loans and EMIs for the Loans tracker, as {"defs": [{"id": "phone_emi", "name": "Phone EMI", "cat": "loan", "amount": 2500, "due": 10, "total": 12, "startY": 2026, "startM0": 11}]}. cat is "loan" for an EMI or "family" for a payment to family. startY and startM0 give the month of the next payment (startM0: January is 0, December is 11). total is the number of payments from that month, or null when there is no end. id uses only letters, numbers and _.');
+  H("Check before giving the file");
+  ["It is valid JSON: no comments and no trailing commas.",'"format" is exactly "eurorupee-import" and "version" is 1.',"Every transaction has date, desc, amount above 0, dir, currency, category, account and ref, and every ref is different.",
+   "Where a statement shows its totals of money in and out, your totals for that account match them."].forEach(B);
+  return L; }
+function claudeGuidePdf(){ saveFile("eurorupee-guide-for-claude.pdf", makePdf(claudeGuideLines())); showSave("Guide for Claude ready"); }
+async function claudeCopy(){ try{ await navigator.clipboard.writeText(CL_MSG); showSave("Message copied"); }catch(e){ const i=$("#clMsg"); if(i){ i.focus(); i.select(); } showSave("Select the message and copy it"); } }
+function claudeCardHTML(){ return `<div class="card" style="padding:16px;margin-top:12px"><div class="pt-s">Let Claude sort your statements</div>
+    <p class="hint" style="margin-top:4px">For screenshots, photos or statements this app can't read. Claude turns them into one file for this app.</p>
+    <ol class="hint" style="margin:8px 0 12px 18px;padding:0;line-height:1.6"><li>Download the guide.</li><li>In Claude, attach the guide and your statements, then send the message below.</li><li>Download the file Claude makes, choose it above and tap Read statements.</li></ol>
+    <button class="btn lime" onclick="claudeGuidePdf()">${ic("down","s")}Download guide for Claude (PDF)</button>
+    <div class="row" style="margin-top:10px"><input id="clMsg" readonly value="${escapeHtml(CL_MSG)}" aria-label="Message for Claude" style="flex:1;min-width:0"><button class="btn" onclick="claudeCopy()">Copy</button></div></div>`; }
+/* reports: a week, a month, 3 or 6 months or a year, on screen and as PDF */
 let repKind="week", repOff=0;
+const REP_KINDS=[["week","Week","Weekly"],["month","Month","Monthly"],["q3","3 months","3-month"],["h6","6 months","6-month"],["year","Year","Yearly"]];
+const REP_SKIP=["rent","emi","sent","own","partner","cash"], REP_SKIP_RE=/^(sent to|transfer|to |card bill|cash withdrawal)/i;   /* left out of places and biggest spends */
+function repMonths(){ return {month:1, q3:3, h6:6, year:12}[repKind]||0; }
 function repRange(){ const t=new Date(); t.setHours(0,0,0,0);
   if(repKind==="week"){ const s=mondayOf(addDays(t,repOff*7)); return {s, e:addDays(s,6), label:s.toLocaleDateString("en-GB",{day:"numeric",month:"short"})+" – "+addDays(s,6).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}; }
-  const s=new Date(t.getFullYear(), t.getMonth()+repOff, 1); return {s, e:new Date(s.getFullYear(), s.getMonth()+1, 0), label:s.toLocaleDateString("en-GB",{month:"long",year:"numeric"})};
+  if(repKind==="year"){ const y=t.getFullYear()+repOff; return {s:new Date(y,0,1), e:new Date(y,11,31), label:String(y)}; }
+  const n=repMonths()||1, e=new Date(t.getFullYear(), t.getMonth()+repOff*n+1, 0), s=new Date(e.getFullYear(), e.getMonth()-n+1, 1), f=(d,o)=>d.toLocaleDateString("en-GB",o);
+  return {s, e, label: n===1 ? f(s,{month:"long",year:"numeric"}) : `${f(s,{month:"short"})}${s.getFullYear()!==e.getFullYear()?" "+s.getFullYear():""} – ${f(e,{month:"short",year:"numeric"})}`};
 }
 function repBuild(){
-  const {s,e,label}=repRange(), main=getCurrency().code, S=ymd(s), E=ymd(e), tE=n=>n*fxRate(main,"EUR"), tI=n=>n*fxRate(main,"INR");
-  let sp=0, inc=0, ieIn=0, ieOut=0, bP=0, bO=0; const cats={}, tops=[];
-  for(let d=new Date(s); d<=e; d=addDays(d,1)){ const x=getJSON("daily_"+ymd(d),null); if(!x) continue;
-    (x.spends||[]).forEach(p=>{ const v=cv(p); sp+=v; cats[p.cat]=(cats[p.cat]||0)+v; tops.push({n:p.name||"Spend", v}); }); (x.income||[]).forEach(p=>{ inc+=cv(p); }); }
+  const {s,e,label}=repRange(), main=getCurrency().code, S=ymd(s), E=ymd(e), T0=ymd(new Date()), tE=n=>n*fxRate(main,"EUR"), tI=n=>n*fxRate(main,"INR");
+  const long=repMonths()>1, symOf=c=>curDef(c).sym, moL=k=>new Date(k+"-01T00:00").toLocaleDateString("en-GB",{month:"short",year:"numeric"}), dL=k=>new Date(k+"T00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+  let spM=0, inc=0, ieIn=0, ieOut=0, bP=0, bO=0; const catsM={}, oth={}, tops=[], pl={}, byM={}, M=k=>byM[k]||(byM[k]={sal:0, sp:0});
+  for(let d=new Date(s); d<=e; d=addDays(d,1)){ const dk=ymd(d), x=getJSON("daily_"+dk,null); if(!x) continue;
+    (x.spends||[]).forEach(p=>{ const v=cv(p), cu=p.cur||main, nm=String(p.name||"Spend").trim();
+      if(cu===main){ spM+=v; catsM[p.cat]=(catsM[p.cat]||0)+v; M(dk.slice(0,7)).sp+=v; }
+      else { const o=oth[cu]||(oth[cu]={tot:0, totM:0, cats:{}}), a=Number(p.amt)||0; o.tot+=a; o.totM+=v; o.cats[p.cat]=(o.cats[p.cat]||0)+a; }
+      if(!REP_SKIP.includes(p.cat) && !REP_SKIP_RE.test(nm)){ tops.push({n:nm, v, d:dk}); const k=foKey(nm);
+        if(k!=="other"){ const q=pl[k]||(pl[k]={names:{}, v:0, c:0}); q.v+=v; q.c++; q.names[nm]=(q.names[nm]||0)+1; } } });
+    (x.income||[]).forEach(p=>{ inc+=cv(p); }); }
   for(let w=mondayOf(s); w<=e; w=addDays(w,7)){ const wd=weeklyData(w);
     (wd.bills||[]).forEach(b=>{ if(b.due>=S&&b.due<=E){ if(b.paid) bP+=cv(b); else bO+=cv(b); } });
     (wd.ie||[]).forEach(x=>{ if(x.date>=S&&x.date<=E){ if(x.type==="income") ieIn+=cv(x); else ieOut+=cv(x); } }); }
-  const R=(l,n)=>({l, t:[eurTxt(tE(n)), inrTxt(tI(n))]}), T=xfList().filter(x=>x.date>=S&&x.date<=E), a=accList();
+  /* salary: every payment from your statements; a month without one uses the income typed on the Month page */
+  const sal=[], st=stStore();
+  for(let m=new Date(s.getFullYear(), s.getMonth(), 1); m<=e && ymd(m)<=T0; m=new Date(m.getFullYear(), m.getMonth()+1, 1)){ const mk=ymd(m).slice(0,7);
+    const L=st.filter(x=>x.cat==="salary" && x.dir==="in" && x.date.slice(0,7)===mk && x.date>=S && x.date<=E).sort((a,b)=>a.date.localeCompare(b.date));
+    if(L.length) L.forEach(x=>{ const v=x.amt*fxRate(x.cur,main); sal.push({d:x.date, n:String(x.desc||"").replace(/^salary\s+/i,"").trim()||"Salary", v}); M(mk).sal+=v; });
+    else if(repKind!=="week"){ const md=getJSON("monthly_"+mk,null); if(md && Number(md.income)>0){ const v=Number(md.income); sal.push({d:mk, n:"Income typed on the Month page", v, typed:true}); M(mk).sal+=v; } } }
+  const salT=sum(sal,x=>x.v), salMs=Object.keys(byM).filter(k=>byM[k].sal>0).sort();
+  const R=(l,n)=>({l, t:[eurTxt(tE(n)), inrTxt(tI(n))]}), T=xfList().filter(x=>x.date>=S&&x.date<=E), a=accList(), pc=(v,tot)=>tot>0?(v>0&&v/tot<0.005?"<1%":Math.round(v/tot*100)+"%"):"";
   const sentT=sum(T,x=>x.sent), gotT=sum(T,x=>x.got);
+  const summary=[ ...(salT>0?[R("Salary",salT)]:[]), R("Other money in",inc), ...(ieIn?[R("Extra income (weekly list)",ieIn)]:[]), R(`Spent in ${symOf(main)}`,spM), ...(ieOut?[R("Extra expenses (weekly list)",ieOut)]:[]),
+    ...(salT>0?[R("Left from salary",salT-spM-ieOut)]:[]), ...Object.entries(oth).map(([cu,o])=>({l:`Spent in ${symOf(cu)}`, t:[eurTxt(tE(o.totM)), cu==="INR"?inrTxt(o.tot):inrTxt(tI(o.totM))]})) ];
+  const payer=[...new Set(sal.filter(x=>!x.typed).map(x=>x.n))], one=payer.length===1;   /* one employer: list dates only and name them once */
+  const salRows=sal.map(x=>R(x.typed?`${x.n}, ${moL(x.d)}`:one?(long?`${dL(x.d)} ${x.d.slice(0,4)}`:dL(x.d)):`${x.n}, ${dL(x.d)}`, x.v));
+  if(salMs.length>1){ const per=salMs.map(k=>[k,byM[k].sal]), hi=per.reduce((p,q)=>q[1]>p[1]?q:p), lo=per.reduce((p,q)=>q[1]<p[1]?q:p);
+    salRows.push(R("Total",salT), R(`Average a month (${salMs.length} months)`,salT/salMs.length)); if(salMs.length>2) salRows.push(R(`Highest: ${moL(hi[0])}`,hi[1]), R(`Lowest: ${moL(lo[0])}`,lo[1])); }
+  const monthRows=Object.keys(byM).sort().filter(k=>k<=T0.slice(0,7) && (byM[k].sal>0||byM[k].sp>0)).map(k=>{ const b=byM[k]; return {l:moL(k), t:[b.sal>0?fmt0(b.sal):"–", fmt0(b.sp), b.sal>0?fmt0(b.sal-b.sp):"–"], neg:b.sal>0&&b.sal<b.sp}; });
+  const cm=Object.entries(catsM).sort((x,y)=>y[1]-x[1]), cmMax=cm.length?cm[0][1]:0, nMo=Math.max(1, Object.keys(byM).filter(k=>byM[k].sp>0).length);
+  const places=Object.values(pl).sort((x,y)=>y.v-x.v).slice(0,8).map(q=>{ const nm=foNice(Object.entries(q.names).sort((x,y)=>y[1]-x[1])[0][0]); return {l:nm, t:[fmt(q.v), `${q.c} time${q.c===1?"":"s"}`]}; });
   const secs=[
-    {h:"Summary", rows:[R("Daily spending",sp), R("Daily income",inc), R("Extra income (weekly list)",ieIn), R("Extra expenses (weekly list)",ieOut), R("Net",inc+ieIn-sp-ieOut)]},
-    {h:"Spending by category", rows:Object.entries(cats).sort((x,y)=>y[1]-x[1]).slice(0,8).map(([k,v])=>R(catOf(k).n,v))},
-    {h:"Biggest spends", rows:tops.sort((x,y)=>y.v-x.v).slice(0,5).map(x=>R(String(x.n).slice(0,36),x.v))},
-    {h:"Bills due in this period", rows:[R("Paid",bP), R("Still unpaid",bO)]},
+    {h:"Summary", rows:summary},
+    {h:"Salary", rows:salRows, hint:one?`From ${payer[0]}, as shown in your statements.`:sal.some(x=>!x.typed)?"Salary payments from your statements.":""},
+    ...(long?[{h:"Month by month", kind:"table", head:["Month","Salary","Spent","Left"], rows:monthRows.length>1?monthRows:[], hint:`Spent means everything paid in ${symOf(main)}: rent, shopping, money sent and the rest.`}]:[]),
+    {h:"Where your money went", kind:"bars", rows:cm.map(([k,v])=>({l:catOf(k).n, t:[fmt(v), pc(v,spM)], p:cmMax?v/cmMax:0})), hint:cm.length?(long?`${fmt(spM)} paid in ${symOf(main)}, about ${fmt0(spM/nMo)} a month.`:`${fmt(spM)} paid in ${symOf(main)}.`):""},
+    ...Object.entries(oth).map(([cu,o])=>{ const L=Object.entries(o.cats).sort((x,y)=>y[1]-x[1]), mx=L.length?L[0][1]:0;
+      return {h:`Paid in ${symOf(cu)}`, kind:"bars", rows:L.map(([k,v])=>({l:catOf(k).n, t:[fmtIn(v,cu), pc(v,o.tot)], p:mx?v/mx:0})), hint:`${fmtIn(o.tot,cu)} from your ${symOf(cu)} accounts. Money you sent there is already counted above, under Money sent.`}; }),
+    {h:"Places you spent the most", kind:"place", head:["Place","Total","Times"], rows:places, hint:places.length?"Rent, loans, cash and money sent are left out.":""},
+    {h:"Biggest spends", rows:tops.sort((x,y)=>y.v-x.v).slice(0,long?8:5).map(x=>R(String(x.n).slice(0,30)+(long?`, ${dL(x.d)}`:""),x.v)), hint:"Rent, loans, cash and money sent are left out."},
     {h:"Sent to India", rows:T.length?[{l:`Transfers (${T.length})`, t:[eurTxt(sentT), inrTxt(gotT)]}, {l:"Average rate (INR per EUR)", t:[(gotT/sentT).toFixed(2), ""]}, {l:"Better or worse than market", t:["", (sum(T,x=>(x.rate-x.mkt)*x.sent)>=0?"+":"−")+inrTxt(Math.abs(sum(T,x=>(x.rate-x.mkt)*x.sent)))]}]:[]},
+    {h:"Bills due in this period", rows:(bP||bO)?[R("Paid",bP), R("Still unpaid",bO)]:[]},
     {h:"Account balances today", rows:a.map(x=>({l:x.name, t:[eurTxt(x.bal*fxRate(x.cur,"EUR")), inrTxt(x.bal*fxRate(x.cur,"INR"))]})).concat([{l:"Total", t:[eurTxt(sum(a,x=>x.bal*fxRate(x.cur,"EUR"))), inrTxt(sum(a,x=>x.bal*fxRate(x.cur,"INR")))]}])}
   ].filter(x=>x.rows.length);
   return {label, secs};
 }
+function repSecHTML(s){
+  const row=r=>{ if(s.kind==="table") return `<div class="rrow r4"><span>${escapeHtml(r.l)}</span><b>${escapeHtml(r.t[0])}</b><b>${escapeHtml(r.t[1])}</b><b class="${r.neg?"neg":""}">${escapeHtml(r.t[2])}</b></div>`;
+    if(s.kind==="bars") return `<div class="rrow"><span class="rl"><em>${escapeHtml(r.l)}</em><span class="rbar" aria-hidden="true"><i style="width:${Math.max(2,Math.round((r.p||0)*100))}%"></i></span></span><b>${escapeHtml(r.t[0])}</b><b class="pc">${escapeHtml(r.t[1])}</b></div>`;
+    return `<div class="rrow"><span>${escapeHtml(r.l)}</span><b>${escapeHtml(r.t[0])}</b><b>${escapeHtml(r.t[1])}</b></div>`; };
+  return `<div class="card" style="padding:14px 16px;margin-top:12px"><div class="pt-s">${s.h}</div>${s.kind==="table"?`<div class="rrow r4 hd"><span>${s.head[0]}</span><b>${s.head[1]}</b><b>${s.head[2]}</b><b>${s.head[3]}</b></div>`:""}${s.rows.map(row).join("")}${s.hint?`<p class="hint rep-hint">${escapeHtml(s.hint)}</p>`:""}</div>`;
+}
 function repHTML(){
   const {label,secs}=repBuild();
-  return `<div><div class="row"><button class="btn ${repKind==="week"?"lime":"ghost"}" onclick="repSet('week')">Weekly</button><button class="btn ${repKind==="month"?"lime":"ghost"}" onclick="repSet('month')">Monthly</button><button class="btn" onclick="repPdf()">${ic("receipt","s")}Download PDF</button></div>
+  return `<div><div class="qa-chips" role="group" aria-label="Report period" style="margin-top:0">${REP_KINDS.map(([k,l])=>`<button type="button" class="chip ${repKind===k?"on":""}" aria-pressed="${repKind===k}" onclick="repSet('${k}')">${l}</button>`).join("")}</div>
     ${dateNav("repNav",label,"",true)}
-    ${secs.map(s=>`<div class="card" style="padding:14px 16px;margin-top:12px"><div class="pt-s">${s.h}</div>${s.rows.map(r=>`<div class="rrow"><span>${escapeHtml(r.l)}</span><b>${escapeHtml(r.t[0])}</b><b>${escapeHtml(r.t[1])}</b></div>`).join("")}</div>`).join("")}</div>`;
+    ${secs.map(repSecHTML).join("")}
+    <div class="row" style="margin-top:12px"><button class="btn" onclick="repPdf()">${ic("receipt","s")}Download PDF</button></div></div>`;
 }
 function repSet(k){ repKind=k; repOff=0; render(); }
+/* open Reports on a period, for example from the Month page */
+function repOpen(k){ repKind=k; repOff=0; switchToTab("money"); showSub("money","rep"); }
 function repNav(d){ repOff = d===0 ? 0 : repOff+d; render(); }
 function makePdf(lines){
-  const esc=s=>String(s).replace(/€/g,"EUR ").replace(/₹/g,"INR ").replace(/[−–]/g,"-").replace(/[^\x20-\x7e]/g,"?").replace(/([()\\])/g,"\\$1");
+  const esc=s=>String(s).replace(/€/g,"EUR ").replace(/₹/g,"INR ").replace(/[−–—]/g,"-").replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[^\x20-\x7e\xa0-\xff]/g,"?").replace(/([()\\])/g,"\\$1");
   const pages=[]; let cur=[], y=800; const flush=()=>{ pages.push(cur.join("\n")); cur=[]; y=800; };
   lines.forEach(L=>{ const sz=L.size||10, lh=sz*1.6+(L.gap||0); if(y-lh<48) flush(); y-=lh;
-    (L.c||[]).forEach((tx,i)=>{ if(tx!=="" && tx!=null) cur.push(`BT /${L.bold?"F2":"F1"} ${sz} Tf ${(L.rgb||[0.1,0.15,0.1]).join(" ")} rg ${[40,320,440][i]} ${y.toFixed(1)} Td (${esc(tx)}) Tj ET`); });
+    (L.c||[]).forEach((tx,i)=>{ if(tx!=="" && tx!=null) cur.push(`BT /${L.mono?"F3":L.bold?"F2":"F1"} ${sz} Tf ${(L.rgb||[0.1,0.15,0.1]).join(" ")} rg ${(L.x||[40,320,440])[i]} ${y.toFixed(1)} Td (${esc(tx)}) Tj ET`); });
     if(L.rule) cur.push(`0.8 0.88 0.8 RG 40 ${(y-4).toFixed(1)} m 555 ${(y-4).toFixed(1)} l S`); });
   flush();
   const objs=[]; const add=s=>{ objs.push(s); return objs.length; };
-  add("<< /Type /Catalog /Pages 2 0 R >>"); add("PAGES"); add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"); add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
-  const kids=[]; pages.forEach(p=>{ const c=add(`<< /Length ${p.length} >>\nstream\n${p}\nendstream`); kids.push(add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${c} 0 R >>`)+" 0 R"); });
+  add("<< /Type /Catalog /Pages 2 0 R >>"); add("PAGES"); add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"); add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>"); add("<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>");
+  const kids=[]; pages.forEach(p=>{ const c=add(`<< /Length ${p.length} >>\nstream\n${p}\nendstream`); kids.push(add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents ${c} 0 R >>`)+" 0 R"); });
   objs[1]=`<< /Type /Pages /Kids [${kids.join(" ")}] /Count ${kids.length} >>`;
   let out="%PDF-1.4\n"; const off=[]; objs.forEach((o,i)=>{ off.push(out.length); out+=`${i+1} 0 obj\n${o}\nendobj\n`; });
   const xr=out.length; out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
   const b=new Uint8Array(out.length); for(let i=0;i<out.length;i++) b[i]=out.charCodeAt(i)&255; return new Blob([b],{type:"application/pdf"});
 }
 function repPdf(){
-  const {label,secs}=repBuild(), L=[{c:["EuroRupee Planner"],size:18,bold:true,rgb:[0.1,0.35,0.2]}, {c:[(repKind==="week"?"Weekly":"Monthly")+" report: "+label],size:12,bold:true}, {c:["Created "+new Date().toLocaleDateString("en-GB")+" - EUR and INR use "+(Number(localStorage.getItem("fx_my"))?"your rate "+localStorage.getItem("fx_my"):"the market rate")+" (INR per EUR)"],size:8,rgb:[0.4,0.5,0.4],gap:8}];
-  secs.forEach(s=>{ L.push({c:[s.h,"EUR","INR"],size:11,bold:true,gap:8,rule:true,rgb:[0.1,0.35,0.2]}); s.rows.forEach(r=>L.push({c:[String(r.l).slice(0,42),r.t[0],r.t[1]]})); });
-  saveFile(`eurorupee-${repKind==="week"?"weekly":"monthly"}-report-${ymd(repRange().s)}.pdf`, makePdf(L)); showSave("PDF report ready");
+  const {label,secs}=repBuild(), L=[{c:["EuroRupee Planner"],size:18,bold:true,rgb:[0.1,0.35,0.2]}, {c:[(REP_KINDS.find(k=>k[0]===repKind)||REP_KINDS[0])[2]+" report: "+label],size:12,bold:true}, {c:["Created "+new Date().toLocaleDateString("en-GB")+" - EUR and INR use "+(Number(localStorage.getItem("fx_my"))?"your rate "+localStorage.getItem("fx_my"):"the market rate")+" (INR per EUR)"],size:8,rgb:[0.4,0.5,0.4],gap:8}];
+  const X4=[40,250,350,450];
+  secs.forEach(s=>{ const tb=s.kind==="table";
+    L.push({c:tb?s.head:[s.h, ...(s.kind==="bars"?["Amount","Share"]:s.kind==="place"?["Total","Times"]:["EUR","INR"])],x:tb?X4:null,size:11,bold:true,gap:8,rule:true,rgb:[0.1,0.35,0.2]});
+    s.rows.forEach(r=>L.push({c:tb?[r.l,...r.t]:[String(r.l).slice(0,42),r.t[0],r.t[1]], x:tb?X4:null})); if(s.hint) L.push({c:[s.hint],size:8,rgb:[0.4,0.5,0.4]}); });
+  saveFile(`eurorupee-${(REP_KINDS.find(k=>k[0]===repKind)||REP_KINDS[0])[2].toLowerCase()}-report-${ymd(repRange().s)}.pdf`, makePdf(L)); showSave("PDF report ready");
 }
 
 /* daily reminder to add spending */
@@ -4076,12 +4195,14 @@ async function aiTest(){ const o=$("#aiMsg"); if(!aiCfg().key){ o.textContent="N
 
 /* --- flow --- */
 function stImportFile(j, fname){
-  const okCat=v=>ST_CATS().concat(["salary","income"]).includes(v), D=/^\d{4}-\d{2}-\d{2}$/, cur=c=>CURRENCIES.some(x=>x.code===c)?c:"EUR";
-  const tx=(j.transactions||[]).filter(x=>D.test(x.date||"") && Number(x.amount)>0).map(x=>{ const dir=x.dir==="in"?"in":"out", desc=String(x.desc||x.description||"Transaction").slice(0,90);
+  const okCat=v=>ST_CATS().concat(["salary","income"]).includes(v), D=/^\d{4}-\d{2}-\d{2}$/, cur=c=>{ c=String(c||"").toUpperCase(); return CURRENCIES.some(x=>x.code===c)?c:"EUR"; };
+  const nd=s=>String(s||"").trim().replace(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/,(m,d,mo,y)=>`${y}-${mo.padStart(2,"0")}-${d.padStart(2,"0")}`);   /* 15.12.2026 or 15/12/2026 */
+  const fold=s=>String(s||"").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").trim(), AL=accList(), accName=n=>{ const f=fold(n), m=AL.find(a=>fold(a.name)===f); return m?m.name:String(n||""); };
+  const tx=(j.transactions||[]).map(x=>Object.assign({}, x, {date:nd(x.date), amount:x.amount??x.amt})).filter(x=>D.test(x.date||"") && Number(x.amount)!==0 && isFinite(Number(x.amount))).map(x=>{ const dir=x.dir==="in"||x.dir==="out" ? x.dir : "out", desc=String(x.desc||x.description||x.merchant||"Transaction").slice(0,90); x.amount=Math.abs(Number(x.amount));
     let cat=okCat(x.category)?x.category:(dir==="in"?(ST_SAL.test(desc)?"salary":"income"):stRule(desc)); if(dir==="in" && !["salary","income","own"].includes(cat)) cat="income"; if(dir==="out" && ["salary","income"].includes(cat)) cat="other";
-    return {date:x.date, desc, amt:+Number(x.amount).toFixed(2), dir, cur:cur(x.currency), cat, file:fname, acc:String(x.account||j.account||stAccGuess(j.source||"",fname)).slice(0,30), ref:x.ref?String(x.ref).slice(0,80):""}; });
-  const bills=(j.bills||[]).filter(b=>D.test(b.due||"") && Number(b.amount)>0).map(b=>({name:String(b.name||"Bill").slice(0,60), amt:+Number(b.amount).toFixed(2), cur:cur(b.currency), due:b.due, paid:!!b.paid}));
-  const accounts=(j.accounts||[]).filter(a=>a&&a.name&&isFinite(Number(a.balance))).map(a=>({name:String(a.name).slice(0,40), cur:cur(a.currency), bal:+Number(a.balance).toFixed(2)}));
+    return {date:x.date, desc, amt:+Number(x.amount).toFixed(2), dir, cur:cur(x.currency), cat, file:fname, acc:accName(x.account||j.account||stAccGuess(j.source||"",fname)).slice(0,30), ref:x.ref?String(x.ref).slice(0,80):""}; });
+  const bills=(j.bills||[]).map(b=>Object.assign({}, b, {due:nd(b.due)})).filter(b=>D.test(b.due||"") && Number(b.amount)>0).map(b=>({name:String(b.name||"Bill").slice(0,60), amt:+Number(b.amount).toFixed(2), cur:cur(b.currency), due:b.due, paid:!!b.paid}));
+  const accounts=(j.accounts||[]).filter(a=>a&&a.name&&a.balance!=null&&isFinite(Number(a.balance))).map(a=>({name:accName(a.name).slice(0,40), cur:cur(a.currency), bal:+Number(a.balance).toFixed(2), ...(D.test(nd(a.asof||a.date))?{asof:nd(a.asof||a.date)}:{})}));
   const ious=(j.ious||[]).filter(o=>o&&o.person&&Number(o.amount)>0).map(o=>({ref:String(o.ref||("IOU-"+o.person+"-"+o.amount)).slice(0,60), person:String(o.person).slice(0,40), dir:o.dir==="owe"?"owe":"lent", amt:+Number(o.amount).toFixed(2), cur:cur(o.currency), date:D.test(o.date||"")?o.date:ymd(new Date()), due:D.test(o.due||"")?o.due:"", note:String(o.note||"").slice(0,120),
     pays:(o.payments||[]).filter(p=>Number(p.amount)>0).map(p=>({date:D.test(p.date||"")?p.date:ymd(new Date()), amt:+Number(p.amount).toFixed(2)}))}));
   /* loans, EMIs and family payments for the Loans tracker (your own setup, kept in your data) */
@@ -4160,7 +4281,9 @@ async function stRead(){
       stSay("");
       if(/\.json$/i.test(f.name) || f.type==="application/json"){
         try{ const j=JSON.parse(await f.text()); if(j.format!=="eurorupee-import") throw {message:f.name+" isn't a EuroRupee import file."};
-          const r=stImportFile(j, f.name); found.push(...r.tx); impB.push(...r.bills); impA.push(...r.accounts); impI.push(...r.ious); if(r.loans) impL=r.loans;
+          const r=stImportFile(j, f.name), haveN={}, refSet=new Set(); stStore().forEach(s=>{ const k=[s.acc,s.date,(+s.amt).toFixed(2),s.dir].join("|"); haveN[k]=(haveN[k]||0)+1; if(s.ref) refSet.add((s.acc||"")+"|"+s.ref); });
+          let skipJ=0; const freshJ=r.tx.filter(x=>{ const k=[x.acc,x.date,x.amt.toFixed(2),x.dir].join("|"); if(x.ref && refSet.has((x.acc||"")+"|"+x.ref)){ if(haveN[k]>0) haveN[k]--; return true; } if(haveN[k]>0){ haveN[k]--; skipJ++; return false; } return true; });
+          found.push(...freshJ); if(skipJ) notes.push(`${f.name}: ${skipJ} already saved, left out`); impB.push(...r.bills); impA.push(...r.accounts); impI.push(...r.ious); if(r.loans) impL=r.loans;
           notes.push(`${f.name}: ${[r.tx.length?r.tx.length+" transactions":"", r.bills.length?r.bills.length+" bills":"", r.accounts.length?r.accounts.length+(r.accounts.length>1?" balances":" balance"):"", r.ious.length?r.ious.length+" lend & owe":"", r.loans?r.loans.defs.length+" loans and EMIs":""].filter(Boolean).join(", ")||"nothing to add"}`); stProg((fi+1)/files.length*95, "Read "+f.name);
         }catch(e){ notes.push((e&&e.message)||(f.name+": not a readable file")); }
         continue;
@@ -4282,6 +4405,7 @@ function stHTML(){
       <label class="hint" for="stOwner" style="display:block;margin-top:10px">Your name as banks write it (to spot transfers to yourself)</label>
       <div class="row"><input id="stOwner" value="${escapeHtml(localStorage.getItem("owner_name")||"")}" placeholder="Your full name, as banks write it" autocomplete="off"><button class="btn" onclick="stOwnerSave()">Save</button></div>
       <p class="hint">Files are read on this phone. Indian bank PDFs are often locked with a password, usually your customer ID or date of birth.</p></div>
+    ${claudeCardHTML()}
     ${P&&(P.tx.length||(P.bills||[]).length||(P.accounts||[]).length||(P.ious||[]).length||P.loans)?`<div class="card" id="stReview" style="padding:16px;margin-top:12px"><div class="pt-s">Check before saving: ${P.tx.length} transactions${(P.bills||[]).length?`, ${P.bills.length} bills`:""}${(P.accounts||[]).length?`, ${P.accounts.length} balance${P.accounts.length>1?"s":""}`:""}${(P.ious||[]).length?`, ${P.ious.length} lend & owe`:""}</div>
       ${prov&&P.tx.some(x=>x.dir==="out"&&x.cat==="other")?`<button class="btn" onclick="stAiSort()">${ic("sparkles","s")}Sort the unknown ones with AI</button>`:""}
       <div style="margin-top:10px;max-height:60vh;overflow:auto">${P.tx.map((x,i)=>`<div class="st-row"><input type="checkbox" data-i="${i}" checked aria-label="Keep this transaction"><div class="d">${escapeHtml(x.desc)}<small>${x.date}</small></div><div class="a ${x.dir==="in"?"in":""}">${x.dir==="in"?"+":"−"}${escapeHtml(fmtIn(x.amt,x.cur))}</div><select onchange="stSetCat(${i},this.value)" aria-label="Category">${opts(x)}</select></div>`).join("")}</div>
@@ -5758,7 +5882,7 @@ function renderMonthly(){
     </div>
 
     <div class="stats mt">
-      <div class="stat"><div class="sl2">${ic("down","s")}Monthly income</div><input type="number" inputmode="decimal" value="${baseIncome||""}" placeholder="0" onchange="setMonthlyIncome(this.value)" aria-label="Monthly income">${extraTotal?`<div class="ss">+ ${fmt(extraTotal)} incentives = <b>${fmt(income)}</b></div>`:""}${di.sum>0?`<div class="ss">Daily income ${fmt(di.sum)} (${di.days} day${di.days>1?"s":""})${Math.round(di.sum)!==Math.round(baseIncome)?` · <button type="button" class="link-in" onclick="useDailyIncome()">Use this</button>`:""}</div>`:""}</div>
+      <div class="stat"><div class="sl2">${ic("down","s")}Monthly income</div><input type="number" inputmode="decimal" value="${baseIncome||""}" placeholder="0" onchange="setMonthlyIncome(this.value)" aria-label="Monthly income"><div class="ss"><button type="button" class="link-in" onclick="repOpen('year')">Salary history</button></div>${extraTotal?`<div class="ss">+ ${fmt(extraTotal)} incentives = <b>${fmt(income)}</b></div>`:""}${di.sum>0?`<div class="ss">Daily income ${fmt(di.sum)} (${di.days} day${di.days>1?"s":""})${Math.round(di.sum)!==Math.round(baseIncome)?` · <button type="button" class="link-in" onclick="useDailyIncome()">Use this</button>`:""}</div>`:""}</div>
       <div class="stat"><div class="sl2">${ic("up","s")}Total spent</div><div class="sv">${fmt(totalSpent)}</div>${totalBudget?`<div class="ss">of ${fmt(totalBudget)} budgeted</div>`:""}${ms.daily>0?`<div class="ss">incl. ${fmt(ms.daily)} from Daily</div>`:""}</div>
       <div class="stat"><div class="sl2">${ic("piggy","s")}Saved</div><div class="sv ${saved<0?'bad':'in'}">${fmt(saved)}</div></div>
       <div class="stat"><div class="sl2">${ic("trending","s")}Save rate</div><div class="sv ${saveRate>=20?'in':''}">${saveRate}%</div><div class="ss">${saveRate>=20?"Above the 20% mark":"Aim for 20%"}</div></div>
