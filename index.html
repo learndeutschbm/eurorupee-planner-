@@ -2019,6 +2019,9 @@ html.ob-lock .main{overflow:hidden!important}
 [data-theme="dark"] :is(.ck.on,.mood.on,.msg.u .mb,.gcard.add .ai,.il-q){color:#fff!important}
 .ck.on{background:var(--pop)!important;border-color:var(--pop)!important;color:#fff}
 .bars .b.today .col i,.bars .b.pick .col i{background:var(--pop)!important}
+.hero .bars .b.today .bl,.hero .bars .b.pick .bl{color:var(--on-hero,#fff)!important;font-weight:600}
+.bars .b.tap{cursor:pointer;-webkit-tap-highlight-color:transparent}.bars .b.tap:active .col{transform:scale(.96)}.bars .b.tap:focus-visible{outline:2px solid var(--pop);outline-offset:3px;border-radius:12px}
+button.hero-sel{cursor:pointer}
 .il-tags span,.il-chip{color:#0B0B0C}
 .btn.lime,#nav .rail .coach-btn,.ob-hero{box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 8px 20px -10px rgba(20,47,90,.55)!important}
 .alloc .it{color:#fff}
@@ -2836,7 +2839,7 @@ html body #view .hb[onclick*="openPayday"],html[data-theme] body #view .hb[oncli
       <button class="li" style="width:100%;text-align:left" onclick="replayTour()"><span class="it a"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg></span><span class="gw"><span class="nm" style="display:block">Replay tour</span><span class="mt2" style="display:block">A quick walk through the app</span></span><svg class="ico s" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
       <button class="li" style="width:100%;text-align:left" onclick="openClear()"><span class="it c"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg></span><span class="gw"><span class="nm" style="display:block">Clear all data</span><span class="mt2" style="display:block">Start fresh. This can't be undone</span></span><svg class="ico s" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
     </div>
-    <p class="hint" id="appVer" style="margin:10px 2px 0">App version 46</p>
+    <p class="hint" id="appVer" style="margin:10px 2px 0">App version 47</p>
     <div class="acts"><button class="btn ghost" onclick="closeModal('dataModal')">Close</button></div>
   </div>
 </div>
@@ -5316,7 +5319,8 @@ function barsHTML(days, pick){
   const max = Math.max(0, ...days.map(x=>x.v));
   return `<div class="bars">${days.map((x,i)=>{
     const h = max>0 ? Math.max(6, Math.round(x.v/max*100)) : 6;
-    return `<div class="b ${x.today?'today':''} ${i===pick?'pick':''}" style="--i:${i}" title="${x.label}: ${fmt(x.v)}">
+    const go=x.d?`dtOpen('d','${ymd(x.d)}')`:"";
+    return `<div class="b ${x.today?'today':''} ${i===pick?'pick':''}${go?" tap":""}" style="--i:${i}" title="${x.label}: ${fmt(x.v)}"${go?` role="button" tabindex="0" aria-label="${x.label}: ${fmt(x.v)}. Show the spends" onclick="${go}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${go}}"`:""}>
       <div class="col"><i style="height:${h}%"></i><span class="tag">${fmt(x.v)}</span></div>
       <div class="bl">${x.label}</div></div>`;
   }).join("")}</div>`;
@@ -5700,14 +5704,14 @@ function renderWeekly(){
           <div class="big">${moneyHTML(spent)}</div>
           <div class="hs">${delta===null?`<span>Spends you log on the Daily page add up here.</span>`:`<span class="badge-l ${delta>0?'bad':''}">${ic(delta>0?"trending":"check","xs")}${Math.abs(delta)}% ${delta>0?"more":"less"}</span><span>than last week (${fmt(prevSpent)})</span>`}</div>
         </div>
-        <span class="hero-sel">${ic("calendar","xs")}${fd(mon)} – ${fd(sun)}</span>
+        <button type="button" class="hero-sel tap" onclick="dtOpen('r','${ymd(mon)}','${ymd(sun)}')" aria-label="Show every spend from ${fd(mon)} to ${fd(sun)}">${ic("calendar","xs")}${fd(mon)} – ${fd(sun)}</button>
       </div>
       ${barsHTML(days, pick)}
     </div>
 
     <div class="stats mt">
       <div class="stat"><div class="sl2">${ic("down","s")}Income</div><div class="sv in">${fmt(income)}</div>${dailyInc>0?`<div class="ss">incl. ${fmt(dailyInc)} from Daily</div>`:""}</div>
-      <div class="stat"><div class="sl2">${ic("up","s")}Expenses</div><div class="sv">${fmt(expenses)}</div>${dailySpend>0?`<div class="ss">incl. ${fmt(dailySpend)} from Daily</div>`:""}</div>
+      <div class="stat tap" role="button" tabindex="0" onclick="dtOpen('r','${ymd(mon)}','${ymd(sun)}')" onkeydown="if(event.key==='Enter')dtOpen('r','${ymd(mon)}','${ymd(sun)}')"><div class="sl2">${ic("up","s")}Expenses ›</div><div class="sv">${fmt(expenses)}</div>${dailySpend>0?`<div class="ss">incl. ${fmt(dailySpend)} from Daily</div>`:""}</div>
       <div class="stat"><div class="sl2">${ic("piggy","s")}Net saved</div><div class="sv ${net<0?'bad':'in'}">${fmt(net)}</div></div>
       <div class="stat"><div class="sl2">${ic("clipboard","s")}Bills due</div><div class="sv">${unpaid.length}</div><div class="ss">${unpaid.length?fmt(sum(unpaid,cv))+" unpaid":"All paid"}</div></div>
     </div>
