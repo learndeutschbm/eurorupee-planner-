@@ -7,7 +7,7 @@
 <meta charset="UTF-8">
 <meta name="robots" content="noindex, nofollow" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
-<title>EuroRupee Planner — by Wiz DesignStore</title>
+<title>EuroRupee Planner — by B❤️M</title>
 <!-- wiz-install -->
 <script>/* Storage guard. Copied inline at the very top of each app by pwa/build.py, before the app's own code.
    Some browsers block a site from saving data (in-app browsers, privacy browsers, "block all cookies"),
@@ -179,7 +179,199 @@
 .fo-search{display:flex;align-items:center;gap:10px;width:100%;height:50px;padding:0 18px;margin:0 0 14px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);color:var(--muted);font:500 15px var(--font);text-align:left;cursor:pointer}
 .fo-search:active{transform:scale(.99)}
 #upBar{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:9999;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 16px;border:0;border-radius:16px;background:var(--pop);color:#fff;text-align:left;font:500 14px var(--font);box-shadow:0 12px 30px -12px rgba(0,0,0,.6);cursor:pointer}
-#upBar b{font:600 15px var(--font)}#upBar span{opacity:.9}.due-li.tap{cursor:pointer}
+#upBar b{font:600 15px var(--font)}#upBar span{opacity:.9}
+/* ===== How to use: animated steps ===== */
+#howModal .sheet{max-width:520px}
+#howModal .how-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+#howModal .how-n{font:500 var(--fs-caption) var(--font);color:var(--muted)}
+#howModal .how-ill{position:relative;height:214px;border-radius:20px;background:var(--surface2);border:1px solid var(--line);overflow:hidden;touch-action:pan-y}
+#howModal .how-ill *{box-sizing:border-box}
+#howModal h3.how-t{margin:16px 0 6px;font:600 21px/1.25 var(--font);color:var(--text)}
+#howModal .how-b{margin:0;color:var(--muted);font:400 15px/1.5 var(--font);min-height:68px}
+#howModal .how-dots{display:flex;gap:6px;justify-content:center;margin:14px 0 4px}
+#howModal .how-dots button{width:8px;height:8px;padding:0;border-radius:4px;border:0;background:var(--line);cursor:pointer;transition:width .2s}
+#howModal .how-dots button.on{width:22px;background:var(--pop)}
+#howModal .how-nav{display:flex;gap:8px;align-items:center;margin-top:10px}#howModal .how-nav .btn{flex:1}
+#howModal .hw-panel{position:absolute;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+#howModal .hw-field{position:absolute;height:32px;border-radius:10px;background:var(--surface);border:1.5px solid var(--pop);padding:0 10px;display:flex;align-items:center;gap:6px;font:500 13px var(--font);color:var(--text)}
+#howModal .hw-type{display:inline-block;overflow:hidden;white-space:nowrap;vertical-align:bottom;width:calc(var(--n) * 1ch + .4ch);animation:hwType 6s steps(var(--n)) infinite}
+@keyframes hwType{0%,6%{width:0}22%,92%{width:calc(var(--n) * 1ch + .4ch)}100%{width:0}}
+#howModal .hw-caret{display:inline-block;width:1.5px;height:15px;background:var(--pop);animation:hwBlink 1s steps(1) infinite}@keyframes hwBlink{50%{opacity:0}}
+#howModal .hw-chip,#howModal .hw-pill{position:absolute;height:26px;padding:0 10px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);font:500 12px var(--font);color:var(--text);display:flex;align-items:center;gap:6px;white-space:nowrap}
+#howModal .hw-chip small{color:var(--muted);font-size:11px}#howModal .hw-pill{background:var(--surface2);border-color:var(--pop)}
+#howModal .hw-good{border-color:var(--pos);color:var(--text)}
+#howModal .hw-btn{position:absolute;height:30px;padding:0 16px;border-radius:999px;background:#ECBF50;color:#17260A;font:600 12px var(--font);display:flex;align-items:center}
+#howModal .hw-row{position:absolute;height:28px;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 10px;border-top:1px solid var(--line);font:500 12px var(--font);color:var(--text)}
+#howModal .hw-row span{display:flex;align-items:center;gap:7px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#howModal .hw-row small{color:var(--muted);font-weight:500;margin-left:6px}
+#howModal .hw-row b{font-weight:600}#howModal .pos{color:var(--pos)}
+#howModal .hw-lbl{position:absolute;font:500 11px var(--font);color:var(--muted)}
+#howModal .hw-big{position:absolute;font:600 24px/1 var(--font);color:var(--text)}#howModal .hw-big small{font:500 12px var(--font);color:var(--muted)}
+#howModal .hw-meter{position:absolute;height:8px;border-radius:4px;background:var(--line);overflow:hidden}#howModal .hw-meter i{display:block;height:100%;width:40%;border-radius:4px;background:var(--pop);animation:hwShrink 6s ease-in-out infinite}
+@keyframes hwShrink{0%,58%{width:46%}66%,92%{width:39%}100%{width:46%}}
+#howModal .hw-tap{position:absolute;left:84%;top:84%;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:rgba(255,255,255,.92);border:2px solid var(--pop);box-shadow:0 0 0 6px rgba(120,150,210,.25),0 4px 12px rgba(0,0,0,.35);z-index:5;pointer-events:none;opacity:0}
+#howModal .hw-file{position:absolute;width:44px;height:54px;border-radius:7px 14px 7px 7px;background:var(--surface);border:1.5px solid var(--muted);display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font:600 10px var(--font);color:var(--text)}
+#howModal .hw-file::before{content:"";position:absolute;left:8px;right:8px;top:12px;height:2px;background:var(--line);box-shadow:0 7px 0 var(--line),0 14px 0 var(--line)}
+#howModal .hw-file.json{border-color:var(--pop)}#howModal .hw-file.json span{color:var(--pop)}
+#howModal .hw-fly{animation:hwFly 6s cubic-bezier(.3,.7,.2,1) infinite}@keyframes hwFly{0%,4%{left:8%;opacity:0}9%{opacity:1}24%{left:43%;opacity:1;transform:scale(.85)}28%,100%{left:43%;opacity:0}}
+#howModal .hw-ok{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--pos);position:relative;flex:none}#howModal .hw-ok::after{content:"";position:absolute;left:4.5px;top:2.5px;width:3px;height:6px;border:solid #fff;border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
+#howModal .hw-arrow{position:absolute;width:22px;height:2px;background:var(--muted)}#howModal .hw-arrow::after{content:"";position:absolute;right:-1px;top:-4px;width:8px;height:8px;border:solid var(--muted);border-width:2px 2px 0 0;transform:rotate(45deg)}
+#howModal .hw-bub{position:absolute;padding:10px 14px;border-radius:16px;background:var(--surface);border:1.5px solid var(--line);display:flex;flex-direction:column;gap:2px;font:600 13px var(--font);color:var(--text)}#howModal .hw-bub small{font:500 11px var(--font);color:var(--muted)}
+#howModal .hw-acc{position:absolute;width:42%;padding:10px 12px;border-radius:14px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;gap:4px}#howModal .hw-acc small{font:500 11px var(--font);color:var(--muted)}
+#howModal .hw-acc b{position:relative;height:20px;font:600 17px/20px var(--font);color:var(--text)}#howModal .hw-acc b span{position:absolute;left:0;top:0}
+#howModal .hw-coin{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 4px rgba(236,191,80,.25);animation:hwCoin 6s cubic-bezier(.4,.1,.3,1) infinite;opacity:0}
+@keyframes hwCoin{0%,18%{left:27%;top:36%;opacity:0}22%{opacity:1}48%{left:73%;top:36%;opacity:1}52%,100%{left:73%;top:36%;opacity:0}}
+#howModal .hw-ck{display:inline-block;width:16px;height:16px;border-radius:5px;border:2px solid var(--muted);position:relative;flex:none}#howModal .hw-ck::after{content:"";position:absolute;left:3.5px;top:0.5px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);opacity:0}
+#howModal .hw-seg{position:absolute;display:flex;gap:4px;padding:3px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}#howModal .hw-seg span{flex:1;text-align:center;height:24px;line-height:24px;border-radius:999px;font:500 10.5px/24px var(--font);color:var(--text);white-space:nowrap;background:var(--surface2)}
+#howModal .hw-bars{position:absolute;display:flex;align-items:flex-end;gap:6px}#howModal .hw-bars i{flex:1;height:var(--h);border-radius:5px 5px 2px 2px;background:var(--pop);opacity:.55;transform-origin:bottom}#howModal .hw-bars i.hi{opacity:1}
+#howModal .hw-days{position:absolute;display:flex;gap:6px}#howModal .hw-days span{flex:1;text-align:center;font:500 10px var(--font);color:var(--muted)}
+#howModal .hw-sheet{position:absolute;border-radius:16px 16px 0 0;background:var(--surface);border:1px solid var(--line);box-shadow:0 -10px 24px -12px rgba(0,0,0,.45)}
+#howModal .hw-upbar{position:absolute;padding:8px 12px;border-radius:12px;background:var(--pop);color:#fff;font:600 12px var(--font);display:flex;flex-direction:column}#howModal .hw-upbar small{font:500 11px var(--font);opacity:.9}
+#howModal .hw-link{position:absolute;max-width:48%;padding:8px 10px;border-radius:12px 12px 12px 4px;background:var(--surface);border:1px solid var(--line);font:500 11px var(--font);color:var(--pop);word-break:break-all}
+#howModal .hw-mag{display:inline-block;width:12px;height:12px;border:2px solid var(--muted);border-radius:50%;position:relative;flex:none}#howModal .hw-mag::after{content:"";position:absolute;right:-5px;bottom:-4px;width:6px;height:2px;background:var(--muted);transform:rotate(45deg)}
+#howModal .hw-abs{position:absolute}
+@keyframes hwTap1{0%,6%{left:84%;top:86%;opacity:0}10%{opacity:1;left:84%;top:86%}24%{left:20%;top:40%;transform:scale(1)}28%{transform:scale(.75)}31%{transform:scale(1)}44%{left:16%;top:84%}48%{transform:scale(.75)}51%{transform:scale(1)}58%{left:82%;top:82%}62%{transform:scale(.75)}65%{transform:scale(1);opacity:1}72%,100%{left:82%;top:82%;opacity:0}}#howModal .hw-tap1{animation:hwTap1 6s ease-in-out infinite}
+@keyframes hwTap2{0%,26%{left:70%;top:90%;opacity:0}32%{opacity:1}42%{left:26%;top:59%;transform:scale(1)}46%{transform:scale(.75)}49%{transform:scale(1);opacity:1}58%,100%{left:26%;top:59%;opacity:0}}#howModal .hw-tap2{animation:hwTap2 6s ease-in-out infinite}
+@keyframes hwTap6{0%,18%{left:70%;top:90%;opacity:0}24%{opacity:1}36%{left:16%;top:35%;transform:scale(1)}40%{transform:scale(.75)}43%{transform:scale(1);opacity:1}52%,100%{left:16%;top:35%;opacity:0}}#howModal .hw-tap6{animation:hwTap6 6s ease-in-out infinite}
+@keyframes hwTap7{0%,18%{left:50%;top:90%;opacity:0}24%{opacity:1}34%{left:70%;top:13%;transform:scale(1)}38%{transform:scale(.75)}41%{transform:scale(1);opacity:1}50%,100%{left:70%;top:13%;opacity:0}}#howModal .hw-tap7{animation:hwTap7 6s ease-in-out infinite}
+@keyframes hwTap9{0%,14%{left:60%;top:92%;opacity:0}20%{opacity:1}30%{left:45%;top:40%;transform:scale(1)}34%{transform:scale(.75)}37%{transform:scale(1);opacity:1}46%,100%{left:45%;top:40%;opacity:0}}#howModal .hw-tap9{animation:hwTap9 6s ease-in-out infinite}
+@keyframes hwIn5{0%,4%{opacity:0;transform:translateY(6px)}9%,92%{opacity:1;transform:none}100%{opacity:0}}#howModal .hw-in5{animation:hwIn5 6s ease-out infinite}
+@keyframes hwOut5{0%,5%{opacity:1}7%,98%{opacity:0}100%{opacity:1}}#howModal .hw-out5{animation:hwOut5 6s linear infinite}
+@keyframes hwPr5{0%,3%{transform:none}5%{transform:scale(.92)}8%,100%{transform:none}}#howModal .hw-pr5{animation:hwPr5 6s ease-out infinite}
+@keyframes hwOn5{0%,5%{background:var(--surface2);color:var(--text)}7%,94%{background:var(--pop);color:#fff}100%{background:var(--surface2);color:var(--text)}}#howModal .hw-on5{animation:hwOn5 6s linear infinite}
+@keyframes hwCk5{0%,5%{background:transparent;border-color:var(--muted)}7%,94%{background:var(--pos);border-color:var(--pos)}100%{background:transparent}}#howModal .hw-ck5{animation:hwCk5 6s linear infinite}#howModal .hw-ck5::after{animation:hwIn10 6s ease-out infinite}
+@keyframes hwGr5{0%,5%{transform:scaleY(.04)}17%,92%{transform:scaleY(1)}100%{transform:scaleY(.04)}}#howModal .hw-gr5 i{animation:hwGr5 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwUp5{0%,5%{transform:translateY(105%)}13%,92%{transform:none}100%{transform:translateY(105%)}}#howModal .hw-up5{animation:hwUp5 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwDn5{0%,5%{transform:translateY(-140%)}13%,92%{transform:none}100%{transform:translateY(-140%)}}#howModal .hw-dn5{animation:hwDn5 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwIn10{0%,9%{opacity:0;transform:translateY(6px)}14%,92%{opacity:1;transform:none}100%{opacity:0}}#howModal .hw-in10{animation:hwIn10 6s ease-out infinite}
+@keyframes hwOut10{0%,10%{opacity:1}12%,98%{opacity:0}100%{opacity:1}}#howModal .hw-out10{animation:hwOut10 6s linear infinite}
+@keyframes hwPr10{0%,8%{transform:none}10%{transform:scale(.92)}13%,100%{transform:none}}#howModal .hw-pr10{animation:hwPr10 6s ease-out infinite}
+@keyframes hwOn10{0%,10%{background:var(--surface2);color:var(--text)}12%,94%{background:var(--pop);color:#fff}100%{background:var(--surface2);color:var(--text)}}#howModal .hw-on10{animation:hwOn10 6s linear infinite}
+@keyframes hwCk10{0%,10%{background:transparent;border-color:var(--muted)}12%,94%{background:var(--pos);border-color:var(--pos)}100%{background:transparent}}#howModal .hw-ck10{animation:hwCk10 6s linear infinite}#howModal .hw-ck10::after{animation:hwIn15 6s ease-out infinite}
+@keyframes hwGr10{0%,10%{transform:scaleY(.04)}22%,92%{transform:scaleY(1)}100%{transform:scaleY(.04)}}#howModal .hw-gr10 i{animation:hwGr10 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwUp10{0%,10%{transform:translateY(105%)}18%,92%{transform:none}100%{transform:translateY(105%)}}#howModal .hw-up10{animation:hwUp10 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwDn10{0%,10%{transform:translateY(-140%)}18%,92%{transform:none}100%{transform:translateY(-140%)}}#howModal .hw-dn10{animation:hwDn10 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwIn15{0%,14%{opacity:0;transform:translateY(6px)}19%,92%{opacity:1;transform:none}100%{opacity:0}}#howModal .hw-in15{animation:hwIn15 6s ease-out infinite}
+@keyframes hwOut15{0%,15%{opacity:1}17%,98%{opacity:0}100%{opacity:1}}#howModal .hw-out15{animation:hwOut15 6s linear infinite}
+@keyframes hwPr15{0%,13%{transform:none}15%{transform:scale(.92)}18%,100%{transform:none}}#howModal .hw-pr15{animation:hwPr15 6s ease-out infinite}
+@keyframes hwOn15{0%,15%{background:var(--surface2);color:var(--text)}17%,94%{background:var(--pop);color:#fff}100%{background:var(--surface2);color:var(--text)}}#howModal .hw-on15{animation:hwOn15 6s linear infinite}
+@keyframes hwCk15{0%,15%{background:transparent;border-color:var(--muted)}17%,94%{background:var(--pos);border-color:var(--pos)}100%{background:transparent}}#howModal .hw-ck15{animation:hwCk15 6s linear infinite}#howModal .hw-ck15::after{animation:hwIn20 6s ease-out infinite}
+@keyframes hwGr15{0%,15%{transform:scaleY(.04)}27%,92%{transform:scaleY(1)}100%{transform:scaleY(.04)}}#howModal .hw-gr15 i{animation:hwGr15 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwUp15{0%,15%{transform:translateY(105%)}23%,92%{transform:none}100%{transform:translateY(105%)}}#howModal .hw-up15{animation:hwUp15 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwDn15{0%,15%{transform:translateY(-140%)}23%,92%{transform:none}100%{transform:translateY(-140%)}}#howModal .hw-dn15{animation:hwDn15 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwIn20{0%,19%{opacity:0;transform:translateY(6px)}24%,92%{opacity:1;transform:none}100%{opacity:0}}#howModal .hw-in20{animation:hwIn20 6s ease-out infinite}
+@keyframes hwOut20{0%,20%{opacity:1}22%,98%{opacity:0}100%{opacity:1}}#howModal .hw-out20{animation:hwOut20 6s linear infinite}
+@keyframes hwPr20{0%,18%{transform:none}20%{transform:scale(.92)}23%,100%{transform:none}}#howModal .hw-pr20{animation:hwPr20 6s ease-out infinite}
+@keyframes hwOn20{0%,20%{background:var(--surface2);color:var(--text)}22%,94%{background:var(--pop);color:#fff}100%{background:var(--surface2);color:var(--text)}}#howModal .hw-on20{animation:hwOn20 6s linear infinite}
+@keyframes hwCk20{0%,20%{background:transparent;border-color:var(--muted)}22%,94%{background:var(--pos);border-color:var(--pos)}100%{background:transparent}}#howModal .hw-ck20{animation:hwCk20 6s linear infinite}#howModal .hw-ck20::after{animation:hwIn25 6s ease-out infinite}
+@keyframes hwGr20{0%,20%{transform:scaleY(.04)}32%,92%{transform:scaleY(1)}100%{transform:scaleY(.04)}}#howModal .hw-gr20 i{animation:hwGr20 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwUp20{0%,20%{transform:translateY(105%)}28%,92%{transform:none}100%{transform:translateY(105%)}}#howModal .hw-up20{animation:hwUp20 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwDn20{0%,20%{transform:translateY(-140%)}28%,92%{transform:none}100%{transform:translateY(-140%)}}#howModal .hw-dn20{animation:hwDn20 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwIn25{0%,24%{opacity:0;transform:translateY(6px)}29%,92%{opacity:1;transform:none}100%{opacity:0}}#howModal .hw-in25{animation:hwIn25 6s ease-out infinite}
+@keyframes hwOut25{0%,25%{opacity:1}27%,98%{opacity:0}100%{opacity:1}}#howModal .hw-out25{animation:hwOut25 6s linear infinite}
+@keyframes hwPr25{0%,23%{transform:none}25%{transform:scale(.92)}28%,100%{transform:none}}#howModal .hw-pr25{animation:hwPr25 6s ease-out infinite}
+@keyframes hwOn25{0%,25%{background:var(--surface2);color:var(--text)}27%,94%{background:var(--pop);color:#fff}100%{background:var(--surface2);color:var(--text)}}#howModal .hw-on25{animation:hwOn25 6s linear infinite}
+@keyframes hwCk25{0%,25%{background:transparent;border-color:var(--muted)}27%,94%{background:var(--pos);border-color:var(--pos)}100%{background:transparent}}#howModal .hw-ck25{animation:hwCk25 6s linear infinite}#howModal .hw-ck25::after{animation:hwIn30 6s ease-out infinite}
+@keyframes hwGr25{0%,25%{transform:scaleY(.04)}37%,92%{transform:scaleY(1)}100%{transform:scaleY(.04)}}#howModal .hw-gr25 i{animation:hwGr25 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwUp25{0%,25%{transform:translateY(105%)}33%,92%{transform:none}100%{transform:translateY(105%)}}#howModal .hw-up25{animation:hwUp25 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwDn25{0%,25%{transform:translateY(-140%)}33%,92%{transform:none}100%{transform:translateY(-140%)}}#howModal .hw-dn25{animation:hwDn25 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwIn30{0%,29%{opacity:0;transform:translateY(6px)}34%,92%{opacity:1;transform:none}100%{opacity:0}}#howModal .hw-in30{animation:hwIn30 6s ease-out infinite}
+@keyframes hwOut30{0%,30%{opacity:1}32%,98%{opacity:0}100%{opacity:1}}#howModal .hw-out30{animation:hwOut30 6s linear infinite}
+@keyframes hwPr30{0%,28%{transform:none}30%{transform:scale(.92)}33%,100%{transform:none}}#howModal .hw-pr30{animation:hwPr30 6s ease-out infinite}
+@keyframes hwOn30{0%,30%{background:var(--surface2);color:var(--text)}32%,94%{background:var(--pop);color:#fff}100%{background:var(--surface2);color:var(--text)}}#howModal .hw-on30{animation:hwOn30 6s linear infinite}
+@keyframes hwCk30{0%,30%{background:transparent;border-color:var(--muted)}32%,94%{background:var(--pos);border-color:var(--pos)}100%{background:transparent}}#howModal .hw-ck30{animation:hwCk30 6s linear infinite}#howModal .hw-ck30::after{animation:hwIn35 6s ease-out infinite}
+@keyframes hwGr30{0%,30%{transform:scaleY(.04)}42%,92%{transform:scaleY(1)}100%{transform:scaleY(.04)}}#howModal .hw-gr30 i{animation:hwGr30 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwUp30{0%,30%{transform:translateY(105%)}38%,92%{transform:none}100%{transform:translateY(105%)}}#howModal .hw-up30{animation:hwUp30 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwDn30{0%,30%{transform:translateY(-140%)}38%,92%{transform:none}100%{transform:translateY(-140%)}}#howModal .hw-dn30{animation:hwDn30 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwIn35{0%,34%{opacity:0;transform:translateY(6px)}39%,92%{opacity:1;transform:none}100%{opacity:0}}#howModal .hw-in35{animation:hwIn35 6s ease-out infinite}
+@keyframes hwOut35{0%,35%{opacity:1}37%,98%{opacity:0}100%{opacity:1}}#howModal .hw-out35{animation:hwOut35 6s linear infinite}
+@keyframes hwPr35{0%,33%{transform:none}35%{transform:scale(.92)}38%,100%{transform:none}}#howModal .hw-pr35{animation:hwPr35 6s ease-out infinite}
+@keyframes hwOn35{0%,35%{background:var(--surface2);color:var(--text)}37%,94%{background:var(--pop);color:#fff}100%{background:var(--surface2);color:var(--text)}}#howModal .hw-on35{animation:hwOn35 6s linear infinite}
+@keyframes hwCk35{0%,35%{background:transparent;border-color:var(--muted)}37%,94%{background:var(--pos);border-color:var(--pos)}100%{background:transparent}}#howModal .hw-ck35{animation:hwCk35 6s linear infinite}#howModal .hw-ck35::after{animation:hwIn40 6s ease-out infinite}
+@keyframes hwGr35{0%,35%{transform:scaleY(.04)}47%,92%{transform:scaleY(1)}100%{transform:scaleY(.04)}}#howModal .hw-gr35 i{animation:hwGr35 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwUp35{0%,35%{transform:translateY(105%)}43%,92%{transform:none}100%{transform:translateY(105%)}}#howModal .hw-up35{animation:hwUp35 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwDn35{0%,35%{transform:translateY(-140%)}43%,92%{transform:none}100%{transform:translateY(-140%)}}#howModal .hw-dn35{animation:hwDn35 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwIn40{0%,39%{opacity:0;transform:translateY(6px)}44%,92%{opacity:1;transform:none}100%{opacity:0}}#howModal .hw-in40{animation:hwIn40 6s ease-out infinite}
+@keyframes hwOut40{0%,40%{opacity:1}42%,98%{opacity:0}100%{opacity:1}}#howModal .hw-out40{animation:hwOut40 6s linear infinite}
+@keyframes hwPr40{0%,38%{transform:none}40%{transform:scale(.92)}43%,100%{transform:none}}#howModal .hw-pr40{animation:hwPr40 6s ease-out infinite}
+@keyframes hwOn40{0%,40%{background:var(--surface2);color:var(--text)}42%,94%{background:var(--pop);color:#fff}100%{background:var(--surface2);color:var(--text)}}#howModal .hw-on40{animation:hwOn40 6s linear infinite}
+@keyframes hwCk40{0%,40%{background:transparent;border-color:var(--muted)}42%,94%{background:var(--pos);border-color:var(--pos)}100%{background:transparent}}#howModal .hw-ck40{animation:hwCk40 6s linear infinite}#howModal .hw-ck40::after{animation:hwIn45 6s ease-out infinite}
+@keyframes hwGr40{0%,40%{transform:scaleY(.04)}52%,92%{transform:scaleY(1)}100%{transform:scaleY(.04)}}#howModal .hw-gr40 i{animation:hwGr40 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwUp40{0%,40%{transform:translateY(105%)}48%,92%{transform:none}100%{transform:translateY(105%)}}#howModal .hw-up40{animation:hwUp40 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwDn40{0%,40%{transform:translateY(-140%)}48%,92%{transform:none}100%{transform:translateY(-140%)}}#howModal .hw-dn40{animation:hwDn40 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwIn45{0%,44%{opacity:0;transform:translateY(6px)}49%,92%{opacity:1;transform:none}100%{opacity:0}}#howModal .hw-in45{animation:hwIn45 6s ease-out infinite}
+@keyframes hwOut45{0%,45%{opacity:1}47%,98%{opacity:0}100%{opacity:1}}#howModal .hw-out45{animation:hwOut45 6s linear infinite}
+@keyframes hwPr45{0%,43%{transform:none}45%{transform:scale(.92)}48%,100%{transform:none}}#howModal .hw-pr45{animation:hwPr45 6s ease-out infinite}
+@keyframes hwOn45{0%,45%{background:var(--surface2);color:var(--text)}47%,94%{background:var(--pop);color:#fff}100%{background:var(--surface2);color:var(--text)}}#howModal .hw-on45{animation:hwOn45 6s linear infinite}
+@keyframes hwCk45{0%,45%{background:transparent;border-color:var(--muted)}47%,94%{background:var(--pos);border-color:var(--pos)}100%{background:transparent}}#howModal .hw-ck45{animation:hwCk45 6s linear infinite}#howModal .hw-ck45::after{animation:hwIn50 6s ease-out infinite}
+@keyframes hwGr45{0%,45%{transform:scaleY(.04)}57%,92%{transform:scaleY(1)}100%{transform:scaleY(.04)}}#howModal .hw-gr45 i{animation:hwGr45 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwUp45{0%,45%{transform:translateY(105%)}53%,92%{transform:none}100%{transform:translateY(105%)}}#howModal .hw-up45{animation:hwUp45 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwDn45{0%,45%{transform:translateY(-140%)}53%,92%{transform:none}100%{transform:translateY(-140%)}}#howModal .hw-dn45{animation:hwDn45 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwIn50{0%,49%{opacity:0;transform:translateY(6px)}54%,92%{opacity:1;transform:none}100%{opacity:0}}#howModal .hw-in50{animation:hwIn50 6s ease-out infinite}
+@keyframes hwOut50{0%,50%{opacity:1}52%,98%{opacity:0}100%{opacity:1}}#howModal .hw-out50{animation:hwOut50 6s linear infinite}
+@keyframes hwPr50{0%,48%{transform:none}50%{transform:scale(.92)}53%,100%{transform:none}}#howModal .hw-pr50{animation:hwPr50 6s ease-out infinite}
+@keyframes hwOn50{0%,50%{background:var(--surface2);color:var(--text)}52%,94%{background:var(--pop);color:#fff}100%{background:var(--surface2);color:var(--text)}}#howModal .hw-on50{animation:hwOn50 6s linear infinite}
+@keyframes hwCk50{0%,50%{background:transparent;border-color:var(--muted)}52%,94%{background:var(--pos);border-color:var(--pos)}100%{background:transparent}}#howModal .hw-ck50{animation:hwCk50 6s linear infinite}#howModal .hw-ck50::after{animation:hwIn55 6s ease-out infinite}
+@keyframes hwGr50{0%,50%{transform:scaleY(.04)}62%,92%{transform:scaleY(1)}100%{transform:scaleY(.04)}}#howModal .hw-gr50 i{animation:hwGr50 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwUp50{0%,50%{transform:translateY(105%)}58%,92%{transform:none}100%{transform:translateY(105%)}}#howModal .hw-up50{animation:hwUp50 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwDn50{0%,50%{transform:translateY(-140%)}58%,92%{transform:none}100%{transform:translateY(-140%)}}#howModal .hw-dn50{animation:hwDn50 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwIn55{0%,54%{opacity:0;transform:translateY(6px)}59%,92%{opacity:1;transform:none}100%{opacity:0}}#howModal .hw-in55{animation:hwIn55 6s ease-out infinite}
+@keyframes hwOut55{0%,55%{opacity:1}57%,98%{opacity:0}100%{opacity:1}}#howModal .hw-out55{animation:hwOut55 6s linear infinite}
+@keyframes hwPr55{0%,53%{transform:none}55%{transform:scale(.92)}58%,100%{transform:none}}#howModal .hw-pr55{animation:hwPr55 6s ease-out infinite}
+@keyframes hwOn55{0%,55%{background:var(--surface2);color:var(--text)}57%,94%{background:var(--pop);color:#fff}100%{background:var(--surface2);color:var(--text)}}#howModal .hw-on55{animation:hwOn55 6s linear infinite}
+@keyframes hwCk55{0%,55%{background:transparent;border-color:var(--muted)}57%,94%{background:var(--pos);border-color:var(--pos)}100%{background:transparent}}#howModal .hw-ck55{animation:hwCk55 6s linear infinite}#howModal .hw-ck55::after{animation:hwIn60 6s ease-out infinite}
+@keyframes hwGr55{0%,55%{transform:scaleY(.04)}67%,92%{transform:scaleY(1)}100%{transform:scaleY(.04)}}#howModal .hw-gr55 i{animation:hwGr55 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwUp55{0%,55%{transform:translateY(105%)}63%,92%{transform:none}100%{transform:translateY(105%)}}#howModal .hw-up55{animation:hwUp55 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwDn55{0%,55%{transform:translateY(-140%)}63%,92%{transform:none}100%{transform:translateY(-140%)}}#howModal .hw-dn55{animation:hwDn55 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwIn60{0%,59%{opacity:0;transform:translateY(6px)}64%,92%{opacity:1;transform:none}100%{opacity:0}}#howModal .hw-in60{animation:hwIn60 6s ease-out infinite}
+@keyframes hwOut60{0%,60%{opacity:1}62%,98%{opacity:0}100%{opacity:1}}#howModal .hw-out60{animation:hwOut60 6s linear infinite}
+@keyframes hwPr60{0%,58%{transform:none}60%{transform:scale(.92)}63%,100%{transform:none}}#howModal .hw-pr60{animation:hwPr60 6s ease-out infinite}
+@keyframes hwOn60{0%,60%{background:var(--surface2);color:var(--text)}62%,94%{background:var(--pop);color:#fff}100%{background:var(--surface2);color:var(--text)}}#howModal .hw-on60{animation:hwOn60 6s linear infinite}
+@keyframes hwCk60{0%,60%{background:transparent;border-color:var(--muted)}62%,94%{background:var(--pos);border-color:var(--pos)}100%{background:transparent}}#howModal .hw-ck60{animation:hwCk60 6s linear infinite}#howModal .hw-ck60::after{animation:hwIn65 6s ease-out infinite}
+@keyframes hwGr60{0%,60%{transform:scaleY(.04)}72%,92%{transform:scaleY(1)}100%{transform:scaleY(.04)}}#howModal .hw-gr60 i{animation:hwGr60 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwUp60{0%,60%{transform:translateY(105%)}68%,92%{transform:none}100%{transform:translateY(105%)}}#howModal .hw-up60{animation:hwUp60 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwDn60{0%,60%{transform:translateY(-140%)}68%,92%{transform:none}100%{transform:translateY(-140%)}}#howModal .hw-dn60{animation:hwDn60 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwIn65{0%,64%{opacity:0;transform:translateY(6px)}69%,92%{opacity:1;transform:none}100%{opacity:0}}#howModal .hw-in65{animation:hwIn65 6s ease-out infinite}
+@keyframes hwOut65{0%,65%{opacity:1}67%,98%{opacity:0}100%{opacity:1}}#howModal .hw-out65{animation:hwOut65 6s linear infinite}
+@keyframes hwPr65{0%,63%{transform:none}65%{transform:scale(.92)}68%,100%{transform:none}}#howModal .hw-pr65{animation:hwPr65 6s ease-out infinite}
+@keyframes hwOn65{0%,65%{background:var(--surface2);color:var(--text)}67%,94%{background:var(--pop);color:#fff}100%{background:var(--surface2);color:var(--text)}}#howModal .hw-on65{animation:hwOn65 6s linear infinite}
+@keyframes hwCk65{0%,65%{background:transparent;border-color:var(--muted)}67%,94%{background:var(--pos);border-color:var(--pos)}100%{background:transparent}}#howModal .hw-ck65{animation:hwCk65 6s linear infinite}#howModal .hw-ck65::after{animation:hwIn70 6s ease-out infinite}
+@keyframes hwGr65{0%,65%{transform:scaleY(.04)}77%,92%{transform:scaleY(1)}100%{transform:scaleY(.04)}}#howModal .hw-gr65 i{animation:hwGr65 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwUp65{0%,65%{transform:translateY(105%)}73%,92%{transform:none}100%{transform:translateY(105%)}}#howModal .hw-up65{animation:hwUp65 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwDn65{0%,65%{transform:translateY(-140%)}73%,92%{transform:none}100%{transform:translateY(-140%)}}#howModal .hw-dn65{animation:hwDn65 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwIn70{0%,69%{opacity:0;transform:translateY(6px)}74%,92%{opacity:1;transform:none}100%{opacity:0}}#howModal .hw-in70{animation:hwIn70 6s ease-out infinite}
+@keyframes hwOut70{0%,70%{opacity:1}72%,98%{opacity:0}100%{opacity:1}}#howModal .hw-out70{animation:hwOut70 6s linear infinite}
+@keyframes hwPr70{0%,68%{transform:none}70%{transform:scale(.92)}73%,100%{transform:none}}#howModal .hw-pr70{animation:hwPr70 6s ease-out infinite}
+@keyframes hwOn70{0%,70%{background:var(--surface2);color:var(--text)}72%,94%{background:var(--pop);color:#fff}100%{background:var(--surface2);color:var(--text)}}#howModal .hw-on70{animation:hwOn70 6s linear infinite}
+@keyframes hwCk70{0%,70%{background:transparent;border-color:var(--muted)}72%,94%{background:var(--pos);border-color:var(--pos)}100%{background:transparent}}#howModal .hw-ck70{animation:hwCk70 6s linear infinite}#howModal .hw-ck70::after{animation:hwIn75 6s ease-out infinite}
+@keyframes hwGr70{0%,70%{transform:scaleY(.04)}82%,92%{transform:scaleY(1)}100%{transform:scaleY(.04)}}#howModal .hw-gr70 i{animation:hwGr70 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwUp70{0%,70%{transform:translateY(105%)}78%,92%{transform:none}100%{transform:translateY(105%)}}#howModal .hw-up70{animation:hwUp70 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwDn70{0%,70%{transform:translateY(-140%)}78%,92%{transform:none}100%{transform:translateY(-140%)}}#howModal .hw-dn70{animation:hwDn70 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwIn75{0%,74%{opacity:0;transform:translateY(6px)}79%,92%{opacity:1;transform:none}100%{opacity:0}}#howModal .hw-in75{animation:hwIn75 6s ease-out infinite}
+@keyframes hwOut75{0%,75%{opacity:1}77%,98%{opacity:0}100%{opacity:1}}#howModal .hw-out75{animation:hwOut75 6s linear infinite}
+@keyframes hwPr75{0%,73%{transform:none}75%{transform:scale(.92)}78%,100%{transform:none}}#howModal .hw-pr75{animation:hwPr75 6s ease-out infinite}
+@keyframes hwOn75{0%,75%{background:var(--surface2);color:var(--text)}77%,94%{background:var(--pop);color:#fff}100%{background:var(--surface2);color:var(--text)}}#howModal .hw-on75{animation:hwOn75 6s linear infinite}
+@keyframes hwCk75{0%,75%{background:transparent;border-color:var(--muted)}77%,94%{background:var(--pos);border-color:var(--pos)}100%{background:transparent}}#howModal .hw-ck75{animation:hwCk75 6s linear infinite}#howModal .hw-ck75::after{animation:hwIn80 6s ease-out infinite}
+@keyframes hwGr75{0%,75%{transform:scaleY(.04)}87%,92%{transform:scaleY(1)}100%{transform:scaleY(.04)}}#howModal .hw-gr75 i{animation:hwGr75 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwUp75{0%,75%{transform:translateY(105%)}83%,92%{transform:none}100%{transform:translateY(105%)}}#howModal .hw-up75{animation:hwUp75 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwDn75{0%,75%{transform:translateY(-140%)}83%,92%{transform:none}100%{transform:translateY(-140%)}}#howModal .hw-dn75{animation:hwDn75 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwIn80{0%,79%{opacity:0;transform:translateY(6px)}84%,92%{opacity:1;transform:none}100%{opacity:0}}#howModal .hw-in80{animation:hwIn80 6s ease-out infinite}
+@keyframes hwOut80{0%,80%{opacity:1}82%,98%{opacity:0}100%{opacity:1}}#howModal .hw-out80{animation:hwOut80 6s linear infinite}
+@keyframes hwPr80{0%,78%{transform:none}80%{transform:scale(.92)}83%,100%{transform:none}}#howModal .hw-pr80{animation:hwPr80 6s ease-out infinite}
+@keyframes hwOn80{0%,80%{background:var(--surface2);color:var(--text)}82%,94%{background:var(--pop);color:#fff}100%{background:var(--surface2);color:var(--text)}}#howModal .hw-on80{animation:hwOn80 6s linear infinite}
+@keyframes hwCk80{0%,80%{background:transparent;border-color:var(--muted)}82%,94%{background:var(--pos);border-color:var(--pos)}100%{background:transparent}}#howModal .hw-ck80{animation:hwCk80 6s linear infinite}#howModal .hw-ck80::after{animation:hwIn85 6s ease-out infinite}
+@keyframes hwGr80{0%,80%{transform:scaleY(.04)}92%,92%{transform:scaleY(1)}100%{transform:scaleY(.04)}}#howModal .hw-gr80 i{animation:hwGr80 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwUp80{0%,80%{transform:translateY(105%)}88%,92%{transform:none}100%{transform:translateY(105%)}}#howModal .hw-up80{animation:hwUp80 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwDn80{0%,80%{transform:translateY(-140%)}88%,92%{transform:none}100%{transform:translateY(-140%)}}#howModal .hw-dn80{animation:hwDn80 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwIn85{0%,84%{opacity:0;transform:translateY(6px)}89%,92%{opacity:1;transform:none}100%{opacity:0}}#howModal .hw-in85{animation:hwIn85 6s ease-out infinite}
+@keyframes hwOut85{0%,85%{opacity:1}87%,98%{opacity:0}100%{opacity:1}}#howModal .hw-out85{animation:hwOut85 6s linear infinite}
+@keyframes hwPr85{0%,83%{transform:none}85%{transform:scale(.92)}88%,100%{transform:none}}#howModal .hw-pr85{animation:hwPr85 6s ease-out infinite}
+@keyframes hwOn85{0%,85%{background:var(--surface2);color:var(--text)}87%,94%{background:var(--pop);color:#fff}100%{background:var(--surface2);color:var(--text)}}#howModal .hw-on85{animation:hwOn85 6s linear infinite}
+@keyframes hwCk85{0%,85%{background:transparent;border-color:var(--muted)}87%,94%{background:var(--pos);border-color:var(--pos)}100%{background:transparent}}#howModal .hw-ck85{animation:hwCk85 6s linear infinite}#howModal .hw-ck85::after{animation:hwIn85 6s ease-out infinite}
+@keyframes hwGr85{0%,85%{transform:scaleY(.04)}97%,92%{transform:scaleY(1)}100%{transform:scaleY(.04)}}#howModal .hw-gr85 i{animation:hwGr85 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwUp85{0%,85%{transform:translateY(105%)}93%,92%{transform:none}100%{transform:translateY(105%)}}#howModal .hw-up85{animation:hwUp85 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes hwDn85{0%,85%{transform:translateY(-140%)}93%,92%{transform:none}100%{transform:translateY(-140%)}}#howModal .hw-dn85{animation:hwDn85 6s cubic-bezier(.2,.8,.2,1) infinite}
+@media (prefers-reduced-motion: reduce){#howModal .how-ill *,#howModal .how-ill *::after{animation:none!important}#howModal .hw-tap,#howModal .hw-coin,#howModal .hw-fly,#howModal .hw-out-hide{display:none}}
+.due-li.tap{cursor:pointer}
 .dt-head b{font:700 28px/1.1 var(--font-num,var(--font))}.dt-head span{color:var(--text2);font:500 13px var(--font)}
 .dt-ch{font:600 12.5px var(--font);padding:3px 8px;border-radius:99px;background:color-mix(in oklab,var(--text) 7%,transparent)}
 .dt-ch.up{color:#B4493C}.dt-ch.down{color:#1E7E46}
@@ -299,7 +491,7 @@ a.mi{text-decoration:none;color:inherit}
 </style>
 <style>
 /* =====================================================================
-   EuroRupee Planner · by Wiz DesignStore
+   EuroRupee Planner · by B❤️M
    Design system carried over from Debt-Free Tracker (Quiet Wealth 2.0):
    Poppins · floating glass frame · pill tabs + side rail · liquid glass
    marker · island bottom bar on phones · 40 ms block fade-ins · press .97
@@ -429,7 +621,7 @@ button,[role=button],#nav,.chip-s{-webkit-user-select:none;user-select:none;-web
 .logo svg{width:28px;height:28px}
 .brand .n{font:500 var(--fs-body-lg)/1.2 var(--font);letter-spacing:-.02em;white-space:nowrap}
 .brand .n b{font-weight:500;color:var(--accent2)}
-.brand .by{font:400 var(--fs-caption) var(--font);color:var(--muted);margin-top:2px;white-space:nowrap}
+.brand .by{font:400 var(--fs-caption) var(--font);color:var(--muted);margin-top:2px;white-space:nowrap}.brand .by .by-h{color:#F2545B;margin:0 1px}
 
 /* navigation: one #nav, two groups placed by the grid */
 #nav{display:contents}
@@ -2619,7 +2811,7 @@ html body #view .hb[onclick*="openPayday"],html[data-theme] body #view .hb[oncli
     <div class="logo" id="appLogo" aria-hidden="true" onclick="if(localStorage.getItem('profile_photo'))photoPick()">
       <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><circle cx="24" cy="24" r="20" fill="#E6B53A"/><circle cx="24" cy="24" r="16.5" fill="none" stroke="#0E2A55" stroke-opacity=".25" stroke-width="1.2"/><text x="24" y="30.5" text-anchor="middle" font-family="system-ui,Segoe UI,Roboto,sans-serif" font-weight="800" font-size="17" fill="#0E2A55">€₹</text></svg>
     </div>
-    <div><div class="n">EuroRupee <b>Planner</b></div><div class="by">by Wiz DesignStore</div></div>
+    <div><div class="n">EuroRupee <b>Planner</b></div><div class="by" aria-label="by B and M">by B<span class="by-h" aria-hidden="true">♥</span>M</div></div>
   </div>
 
   <nav id="nav" aria-label="Sections">
@@ -2650,6 +2842,7 @@ html body #view .hb[onclick*="openPayday"],html[data-theme] body #view .hb[oncli
     <div class="curr more-m" id="moreMenu">
       <button class="kebab" onclick="toggleMoreMenu(event)" aria-haspopup="menu" aria-expanded="false" aria-label="More"><svg class="ico" aria-hidden="true"><use href="#i-more"/></svg></button>
       <div class="menu" role="menu">
+        <button class="mi" role="menuitem" onclick="closeMenus();howOpen(0)"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg>How to use</button>
         <button class="mi" role="menuitem" onclick="closeMenus();photoPick()"><svg class="ico" aria-hidden="true"><use href="#i-smile"/></svg><span id="photoMiT">Add our photo</span></button>
         <button class="mi" role="menuitem" id="photoRemoveMi" hidden onclick="closeMenus();photoRemove()"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg>Remove photo</button>
         <button class="mi" role="menuitem" id="simpleMi" onclick="toggleSimple()"><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg>Show all sections</button>
@@ -2791,6 +2984,15 @@ html body #view .hb[onclick*="openPayday"],html[data-theme] body #view .hb[oncli
     </div>
   </div>
 </div>
+<div class="modal" id="howModal">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="howTitle">
+    <div class="how-top"><h3 id="howTitle" style="margin:0"><span class="ti"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg></span>How to use</h3><span class="how-n" id="howN"></span></div>
+    <div id="howStage"></div>
+    <div class="how-dots" id="howDots" role="tablist" aria-label="Steps"></div>
+    <div class="how-nav"><button class="btn ghost" type="button" id="howBack" onclick="howGo(-1)">Back</button><button class="btn" type="button" id="howShow" onclick="howShowMe()">Show me</button><button class="btn lime" type="button" id="howNext" onclick="howGo(1)">Next</button></div>
+    <div class="acts"><button class="btn ghost" onclick="closeModal('howModal')">Close</button></div>
+  </div>
+</div>
 <div class="modal" id="srModal">
   <div class="sheet dt-sheet" role="dialog" aria-modal="true" aria-labelledby="srTitle">
     <h3><span class="ti"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg></span><span id="srTitle">Search spends</span></h3>
@@ -2859,7 +3061,7 @@ html body #view .hb[onclick*="openPayday"],html[data-theme] body #view .hb[oncli
       <button class="li" style="width:100%;text-align:left" onclick="replayTour()"><span class="it a"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg></span><span class="gw"><span class="nm" style="display:block">Replay tour</span><span class="mt2" style="display:block">A quick walk through the app</span></span><svg class="ico s" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
       <button class="li" style="width:100%;text-align:left" onclick="openClear()"><span class="it c"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg></span><span class="gw"><span class="nm" style="display:block">Clear all data</span><span class="mt2" style="display:block">Start fresh. This can't be undone</span></span><svg class="ico s" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
     </div>
-    <div class="row" style="margin-top:10px;align-items:center"><p class="hint" id="appVer" style="margin:0 2px;flex:1">App version 53</p><button class="btn ghost" type="button" onclick="upManual()">Check for updates</button></div>
+    <div class="row" style="margin-top:10px;align-items:center"><p class="hint" id="appVer" style="margin:0 2px;flex:1">App version 54</p><button class="btn ghost" type="button" onclick="upManual()">Check for updates</button></div>
     <button class="btn" type="button" style="width:100%;margin-top:8px" onclick="shareApp()"><svg class="ico s" aria-hidden="true"><use href="#i-gift"/></svg>Share this app with someone</button>
     <p class="hint" style="margin:6px 2px 0">Only the link is shared. Your data stays on this phone.</p>
     <div class="acts"><button class="btn ghost" onclick="closeModal('dataModal')">Close</button></div>
@@ -3710,7 +3912,7 @@ function srRun(picked){ const q=$("#srQ").value.trim(), box=$("#srBody"), sug=$(
     ${latest.map(r=>`<button type="button" class="dt-row" onclick="closeModal('srModal');dtEdit('${r.d}',${r.j})"><span class="dt-n">${escapeHtml(String(r.n).slice(0,40))}<small>${new Date(r.d+"T00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}, ${escapeHtml(catOf(r.c).n)}${r.accN?", "+escapeHtml(r.accN):""}</small></span><b>${fmtIn(r.a||r.v, r.cur||getCurrency().code)}</b></button>`).join("")}
     <p class="hint" style="margin-top:10px">Tap a spend to change it.</p>`;
   srBar(M.length-1); }
-const APP_VER="53";   /* keep the same number as sw.js (fp-v53) */
+const APP_VER="54";   /* keep the same number as sw.js (fp-v54) */
 /* ===== updates: the app checks for a newer version when it opens or comes back, and offers to load it ===== */
 let _upAt=0, _upShown=false;
 async function upLatest(){ try{ const r=await fetch("sw.js?check="+Date.now(), {cache:"no-store"}); const m=(await r.text()).match(/fp-v(\d+)/); return m?+m[1]:0; }catch(e){ return 0; } }
@@ -3793,6 +3995,100 @@ function claudeGuideLines(generic){
   ["It is valid JSON: no comments and no trailing commas.",'"format" is exactly "eurorupee-import" and "version" is 1.',"Every transaction has date, desc, amount above 0, dir, currency, category, account and ref, and every ref is different.",
    "Where a statement shows its totals of money in and out, your totals for that account match them."].forEach(B);
   return L; }
+/* ===== How to use: 10 short animated steps, each can open that part of the app ===== */
+const HOW=[
+ {t:"Add a spend in seconds", b:"Tap + and start typing. Pick the suggestion and the app fills in the category, the account and your last amounts. Tap an amount and save.",
+  go:()=>openQuickAdd("spend"),
+  ill:`<div class="hw-panel" style="left:6%;top:7%;right:6%;bottom:7%">
+    <div class="hw-field" style="left:5%;right:5%;top:8%"><span class="hw-type" style="--n:3">Lid</span><i class="hw-caret"></i></div>
+    <div class="hw-chip hw-in20" style="left:5%;top:30%">Lidl <small>€23,45</small></div>
+    <div class="hw-pill hw-in30" style="left:5%;top:52%">Groceries</div><div class="hw-pill hw-in30" style="left:37%;top:52%">Sparkasse</div>
+    <div class="hw-chip hw-in35" style="left:5%;top:75%">€23,45</div><div class="hw-chip hw-in35" style="left:30%;top:75%">€18,90</div>
+    <div class="hw-btn hw-pr60" style="right:5%;top:74%">Save</div></div>
+    <div class="hw-chip hw-good hw-in65" style="left:0;right:0;margin:auto;width:max-content;top:40%">Saved</div><i class="hw-tap hw-tap1"></i>`},
+ {t:"Focus on spending you can change", b:"Focus shows what's left of your limits this month and the places you visit most. Tap a place, like the canteen, to add today's bill.",
+  go:()=>switchToTab("insights"),
+  ill:`<div class="hw-panel" style="left:6%;top:6%;right:6%;height:42%">
+    <div class="hw-lbl" style="left:5%;top:12%">Left this month</div>
+    <div class="hw-big" style="left:5%;top:34%"><span class="hw-out55">€188</span><span class="hw-in60 hw-abs" style="left:0;top:0">€184</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<small>of €475</small></div>
+    <div class="hw-meter" style="left:5%;right:5%;bottom:13%"><i></i></div></div>
+    <div class="hw-row hw-in10" style="left:6%;right:6%;top:52%"><span>Canteen</span><b>€26</b></div>
+    <div class="hw-row hw-in15" style="left:6%;right:6%;top:66%"><span>Lidl</span><b>€61</b></div>
+    <div class="hw-row hw-in20" style="left:6%;right:6%;top:80%"><span>Amazon</span><b>€34</b></div>
+    <div class="hw-chip hw-good hw-in50" style="right:9%;top:52%">+ €3,50 today</div><i class="hw-tap hw-tap2"></i>`},
+ {t:"Load your bank statements", b:"In Money, Statements, choose PDF or CSV files from your bank. The app reads them on your phone, skips lines it already has, and updates your balances.",
+  go:()=>{ switchToTab("money"); showSub("money","stm"); },
+  ill:`<div class="hw-file hw-fly" style="left:8%;top:34%"><span>PDF</span></div>
+    <div class="hw-panel" style="left:36%;top:7%;right:6%;bottom:7%">
+    <div class="hw-lbl" style="left:7%;top:7%">From your statement</div>
+    <div class="hw-row hw-in30" style="left:3%;right:3%;top:22%"><span><i class="hw-ok"></i>Salary</span><b class="pos">+€2.500</b></div>
+    <div class="hw-row hw-in40" style="left:3%;right:3%;top:40%"><span><i class="hw-ok"></i>Rent</span><b>−€430</b></div>
+    <div class="hw-row hw-in50" style="left:3%;right:3%;top:58%"><span><i class="hw-ok"></i>Lidl</span><b>−€23,45</b></div>
+    <div class="hw-chip hw-good hw-in60" style="left:7%;top:80%">Balance €1.234</div></div>`},
+ {t:"Screenshots or another bank? Ask Claude", b:"Share the guide to Claude together with your statements. Claude makes one .json file. Load it in Statements and everything goes to the right place.",
+  go:()=>{ switchToTab("money"); showSub("money","stm"); setTimeout(()=>{ const c=$("#clMsg"); if(c) c.scrollIntoView({block:"center"}); },400); },
+  ill:`<div class="hw-file hw-in10" style="left:6%;top:16%"><span>Guide</span></div><div class="hw-file hw-in15" style="left:6%;top:56%"><span>Bank</span></div>
+    <i class="hw-arrow hw-in25" style="left:24%;top:48%"></i>
+    <div class="hw-bub hw-in30" style="left:35%;top:33%">Claude<small>sorting your lines</small></div>
+    <i class="hw-arrow hw-in50" style="left:68%;top:48%"></i>
+    <div class="hw-file json hw-in55" style="left:79%;top:36%"><span>.json</span></div>
+    <div class="hw-chip hw-good hw-in70" style="left:0;right:0;margin:auto;width:max-content;bottom:7%">Loaded into the app</div>`},
+ {t:"Money between accounts and India", b:"Accounts shows every balance. Log money you move between your accounts or send to India, and both sides stay right.",
+  go:()=>{ switchToTab("money"); showSub("money","acc"); },
+  ill:`<div class="hw-acc" style="left:5%;top:14%"><small>Euro account</small><b><span class="hw-out50">€1.200</span><span class="hw-in55">€1.050</span></b></div>
+    <div class="hw-acc" style="right:5%;top:14%"><small>India bank</small><b><span class="hw-out50">₹66,358</span><span class="hw-in55">₹81,262</span></b></div>
+    <i class="hw-coin"></i>
+    <div class="hw-chip hw-in15" style="left:0;right:0;margin:auto;width:max-content;top:60%">€150 sent, ₹14,904 arrived</div>
+    <div class="hw-lbl hw-in60" style="left:0;right:0;text-align:center;top:82%">Both balances are right</div>`},
+ {t:"Loans, EMIs and bills", b:"Add your loans and EMIs once in Money, Loans & bills. Tick a payment when it's paid, and the money is taken from the right account.",
+  go:()=>{ switchToTab("money"); showSub("money","loans"); },
+  ill:`<div class="hw-panel" style="left:6%;top:7%;right:6%;bottom:7%">
+    <div class="hw-lbl" style="left:5%;top:7%">Due this month</div>
+    <div class="hw-row" style="left:3%;right:3%;top:22%"><span><i class="hw-ck hw-ck40"></i>Phone EMI</span><b>₹2,500</b></div>
+    <div class="hw-row" style="left:3%;right:3%;top:42%"><span><i class="hw-ck"></i>Card EMI</span><b>₹6,826</b></div>
+    <div class="hw-row" style="left:3%;right:3%;top:62%"><span><i class="hw-ck"></i>Electricity bill</span><b>₹2,769</b></div>
+    <div class="hw-chip hw-good hw-in50" style="left:5%;top:81%">₹2,500 taken from India bank</div></div><i class="hw-tap hw-tap6"></i>`},
+ {t:"Salary and reports", b:"Salary & reports shows every salary payment and where the money went, for 3 months, 6 months or a year. You can download it as a PDF.",
+  go:()=>repOpen("h6"),
+  ill:`<div class="hw-seg" style="left:5%;right:5%;top:7%"><span>Week</span><span>Month</span><span>3 months</span><span class="hw-on40">6 months</span><span>Year</span></div>
+    <div class="hw-bars hw-gr45" style="left:9%;right:9%;top:27%;height:36%"><i style="--h:68%"></i><i style="--h:84%"></i><i style="--h:76%"></i><i style="--h:92%"></i><i style="--h:63%"></i><i class="hi" style="--h:80%"></i></div>
+    <div class="hw-row hw-in60" style="left:6%;right:6%;top:69%"><span>Salary</span><b>€15.189</b></div>
+    <div class="hw-row hw-in65" style="left:6%;right:6%;top:83%"><span>Left from salary</span><b class="pos">€5.260</b></div><i class="hw-tap hw-tap7"></i>`},
+ {t:"Search any shop or fee", b:"Search a shop, a payee or a word. See today, this week, this month, 6 months and this year, its share of all your spending, and a graph of every month.",
+  go:()=>srOpen(),
+  ill:`<div class="hw-field" style="left:6%;right:6%;top:7%"><i class="hw-mag"></i><span class="hw-type" style="--n:7">canteen</span></div>
+    <div class="hw-row hw-in30" style="left:6%;right:6%;top:28%"><span>Today</span><b>€3,50<small>2%</small></b></div>
+    <div class="hw-row hw-in35" style="left:6%;right:6%;top:41%"><span>This month</span><b>€26,10<small>1%</small></b></div>
+    <div class="hw-row hw-in40" style="left:6%;right:6%;top:54%"><span>6 months</span><b>€198<small>1%</small></b></div>
+    <div class="hw-bars hw-gr50" style="left:9%;right:9%;top:71%;height:22%;gap:4px">${[30,55,42,60,38,90,48,52,40,58,46,62].map((h,i)=>`<i class="${i===11?"hi":""}" style="--h:${h}%"></i>`).join("")}</div>`},
+ {t:"Tap the charts for details", b:"On the Daily and Weekly pages, tap a day's bar to see every spend of that day. Tap a spend to change it or move it to another day.",
+  go:()=>switchToTab("weekly"),
+  ill:`<div class="hw-bars" style="left:8%;right:8%;top:8%;height:48%"><i style="--h:55%"></i><i style="--h:30%"></i><i style="--h:42%"></i><i class="hi" style="--h:88%"></i><i style="--h:36%"></i><i style="--h:20%"></i><i style="--h:48%"></i></div>
+    <div class="hw-days" style="left:8%;right:8%;top:59%"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+    <div class="hw-sheet hw-up35" style="left:4%;right:4%;bottom:0;height:46%">
+      <div class="hw-lbl" style="left:5%;top:12%">Thursday: €46</div>
+      <div class="hw-row" style="left:3%;right:3%;top:36%"><span>Lidl</span><b>€23,45</b></div>
+      <div class="hw-row" style="left:3%;right:3%;top:66%"><span>Canteen</span><b>€4</b></div></div><i class="hw-tap hw-tap9"></i>`},
+ {t:"Keep it safe and share it", b:"Backup & data saves one file with everything, to restore on any phone. Share the app with friends: only the link goes. A blue bar tells you when there's an update.",
+  go:()=>openData(),
+  ill:`<div class="hw-upbar hw-dn60" style="left:5%;right:5%;top:6%">New version is ready<small>Tap to update. Your data stays.</small></div>
+    <div class="hw-file json hw-in10" style="left:17%;top:38%"><span>backup</span></div>
+    <div class="hw-lbl hw-in15" style="left:3%;width:44%;text-align:center;top:72%">Everything in one file</div>
+    <div class="hw-link hw-in30" style="right:7%;top:40%">eurorupee-planner.vercel.app</div>
+    <div class="hw-lbl hw-in35" style="right:3%;width:46%;text-align:center;top:72%">Share the link</div>`}
+];
+let howAt=0, howX=null;
+function howOpen(i){ try{ localStorage.setItem("how_seen","1"); }catch(e){} closeMenus(); howAt=Math.max(0,Math.min(HOW.length-1,i||0)); howRender(); openModal("howModal"); }
+function howRender(){ const s=HOW[howAt], n=HOW.length;
+  $("#howStage").innerHTML=`<div class="how-ill" aria-hidden="true">${s.ill}</div><h3 class="how-t">${s.t}</h3><p class="how-b">${s.b}</p>`;
+  $("#howN").textContent=`${howAt+1} of ${n}`;
+  $("#howDots").innerHTML=HOW.map((x,i)=>`<button type="button" class="${i===howAt?"on":""}" role="tab" aria-selected="${i===howAt}" aria-label="Step ${i+1}: ${escapeHtml(x.t)}" onclick="howAt=${i};howRender()"></button>`).join("");
+  $("#howBack").disabled=howAt===0; $("#howNext").textContent=howAt===n-1?"Done":"Next";
+  const st=$("#howStage"); st.ontouchstart=e=>{ howX=e.touches[0].clientX; }; st.ontouchend=e=>{ if(howX==null) return; const dx=e.changedTouches[0].clientX-howX; howX=null; if(Math.abs(dx)>50) howGo(dx<0?1:-1); }; }
+function howGo(d){ if(d>0 && howAt===HOW.length-1){ closeModal("howModal"); return; } howAt=Math.max(0,Math.min(HOW.length-1,howAt+d)); howRender(); }
+function howShowMe(){ const s=HOW[howAt]; closeModal("howModal"); setTimeout(()=>{ try{ s.go(); }catch(e){} },120); }
+document.addEventListener("keydown", e=>{ const m=document.getElementById("howModal"); if(!m || !m.classList.contains("open")) return; if(e.key==="ArrowRight") howGo(1); else if(e.key==="ArrowLeft") howGo(-1); });
+function howFromWelcome(){ const b=document.querySelector('#welcome [data-ob="fresh"]'); if(b) b.click(); setTimeout(()=>howOpen(0), 350); }
 /* share the app's link with someone: only the link goes, never any data */
 function appLink(){ return location.origin + location.pathname.replace(/(index|go)\.html$/,""); }
 async function shareApp(){ const url=appLink(), text="EuroRupee Planner: spending in euros and rupees, salary, loans and money sent home. Free, and everything stays on your own phone. Open the link and add it to your home screen.";
@@ -7763,7 +8059,7 @@ function loadSample(skipAsk){
       <div class="ob-hero">${coachSVG("party")}</div>
       <h3 id="obEnd">You're all set</h3>
       <p class="sub">Start with a clean slate, or load two weeks of example numbers to see everything filled in. You can clear them anytime in Backup &amp; data.</p>
-      <div class="ob-actions"><button class="btn" type="button" data-ob="sample">${ic("sparkles","s")}Load sample data</button><button class="btn ghost" type="button" data-ob="fresh">Start fresh</button></div>
+      <div class="ob-actions"><button class="btn lime" type="button" onclick="howFromWelcome()">${ic("book","s")}See how it works</button><button class="btn" type="button" data-ob="sample">${ic("sparkles","s")}Load sample data</button><button class="btn ghost" type="button" data-ob="fresh">Start fresh</button></div>
     </div>`);
   const views=[...stack.querySelectorAll(".ob-view")]; let at=0;
   const viewOf=n=>views.find(v=>v.dataset.view===String(n));
