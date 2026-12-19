@@ -2858,7 +2858,7 @@ html body #view .hb[onclick*="openPayday"],html[data-theme] body #view .hb[oncli
       <button class="li" style="width:100%;text-align:left" onclick="replayTour()"><span class="it a"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg></span><span class="gw"><span class="nm" style="display:block">Replay tour</span><span class="mt2" style="display:block">A quick walk through the app</span></span><svg class="ico s" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
       <button class="li" style="width:100%;text-align:left" onclick="openClear()"><span class="it c"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg></span><span class="gw"><span class="nm" style="display:block">Clear all data</span><span class="mt2" style="display:block">Start fresh. This can't be undone</span></span><svg class="ico s" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
     </div>
-    <div class="row" style="margin-top:10px;align-items:center"><p class="hint" id="appVer" style="margin:0 2px;flex:1">App version 50</p><button class="btn ghost" type="button" onclick="upManual()">Check for updates</button></div>
+    <div class="row" style="margin-top:10px;align-items:center"><p class="hint" id="appVer" style="margin:0 2px;flex:1">App version 51</p><button class="btn ghost" type="button" onclick="upManual()">Check for updates</button></div>
     <div class="acts"><button class="btn ghost" onclick="closeModal('dataModal')">Close</button></div>
   </div>
 </div>
@@ -3707,7 +3707,7 @@ function srRun(picked){ const q=$("#srQ").value.trim(), box=$("#srBody"), sug=$(
     ${latest.map(r=>`<button type="button" class="dt-row" onclick="closeModal('srModal');dtEdit('${r.d}',${r.j})"><span class="dt-n">${escapeHtml(String(r.n).slice(0,40))}<small>${new Date(r.d+"T00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}, ${escapeHtml(catOf(r.c).n)}${r.accN?", "+escapeHtml(r.accN):""}</small></span><b>${fmtIn(r.a||r.v, r.cur||getCurrency().code)}</b></button>`).join("")}
     <p class="hint" style="margin-top:10px">Tap a spend to change it.</p>`;
   srBar(M.length-1); }
-const APP_VER="50";   /* keep the same number as sw.js (fp-v50) */
+const APP_VER="51";   /* keep the same number as sw.js (fp-v51) */
 /* ===== updates: the app checks for a newer version when it opens or comes back, and offers to load it ===== */
 let _upAt=0, _upShown=false;
 async function upLatest(){ try{ const r=await fetch("sw.js?check="+Date.now(), {cache:"no-store"}); const m=(await r.text()).match(/fp-v(\d+)/); return m?+m[1]:0; }catch(e){ return 0; } }
@@ -3723,28 +3723,34 @@ setTimeout(()=>{ upLabel(); upCheck(true); }, 4000);
 /* ===== a guide for Claude: give it to Claude with your statements and get back one file this app can load ===== */
 const CL_MSG="Please use the EuroRupee Planner guide to turn my attached statements into one import file.";
 function clWrap(s, w){ const out=[]; let line=""; String(s).split(/\s+/).forEach(word=>{ if(!word) return; if(line && (line+" "+word).length>w){ out.push(line); line=word; } else line=line?line+" "+word:word; }); if(line) out.push(line); return out.length?out:[""]; }
-function claudeGuideLines(){
-  const A=accList(), main=getCurrency().code, today=ymd(new Date()), L=[];
+function claudeGuideLines(generic){
+  const A=generic?[]:accList(), main=getCurrency().code, today=ymd(new Date()), L=[];
   const H=s=>L.push({c:[s],size:12,bold:true,gap:10,rule:true,rgb:[0.1,0.35,0.2]});
   const T=(s,o={})=>clWrap(s, o.w||96).forEach((l,i)=>L.push({c:[(i&&o.hang?o.hang:"")+l], size:o.size||9.5, bold:!!o.bold, rgb:o.rgb}));
   const B=(s)=>clWrap(s, 92).forEach((l,i)=>L.push({c:[(i?"   ":"-  ")+l], size:9.5}));
   const C=s=>L.push({c:[s], mono:true, size:8.2});
   L.push({c:["EuroRupee Planner: guide for Claude"],size:18,bold:true,rgb:[0.1,0.35,0.2]});
-  T(`Made by the app on ${today}. Give this file to Claude together with your bank, card or wallet statements. Claude turns them into one file the app can load.`,{rgb:[0.35,0.42,0.38]});
+  T(generic?`General version, for anyone who uses EuroRupee Planner (${today}). Give this file to Claude together with your bank, card or wallet statements. Claude turns them into one file the app can load.`
+    :`Made by the app on ${today}. Give this file to Claude together with your bank, card or wallet statements. Claude turns them into one file the app can load.`,{rgb:[0.35,0.42,0.38]});
   H("For you");
   ["1.  Open Claude (claude.ai or the Claude app).",
    "2.  Attach this guide and your statements: PDFs, screenshots, photos, CSV or Excel files.",
    `3.  Send this message: "${CL_MSG}"`,
    "4.  Download the .json file Claude makes.",
    "5.  In EuroRupee Planner open Money > Statements, choose the file, tap Read statements, check the list and tap Save."].forEach(s=>T(s,{hang:"     "}));
-  T("Never put passwords, PINs or full card numbers in the chat. Loading the same file twice does not add anything twice.",{rgb:[0.35,0.42,0.38]});
+  T("Good to know:",{bold:true});
+  ["A PDF locked with a password (many Indian banks do this): open it on your phone and save or share an unlocked copy, or take screenshots of the pages.",
+   'Long statements: if Claude stops before the end, write "continue". You can also do a few statements at a time and load each file.',
+   "Loading the same file twice does not add anything twice, and lines the app already has from your statements are left out.",
+   "Never put passwords, PINs or full card numbers in the chat."].forEach(B);
   H("For Claude: the task");
   T(`Read every statement the person attached. Make ONE file in the JSON format at the end of this guide and name it eurorupee-import-${today}.json. Give it as a file to download, not only as text in the chat. Keep the field names exactly as shown: the app reads only these.`);
   T("After the file, write a short summary: how many transactions per account, the date range, closing balances, and every line you could not read or were not sure about.");
   H("Accounts in the person's app");
-  if(A.length){ T('Use these exact names in "account" when a statement belongs to one of them:'); A.forEach(a=>B(`${a.name} (${a.cur})`)); }
-  else T("No accounts yet. Use the bank or card name, for example \"Sparkasse\" or \"HDFC credit card\".");
-  T(`For a statement from any other account, use the bank or card name and add that account to "accounts". The app's main currency is ${main}.`);
+  if(A.length){ T('Use these exact names in "account" when a statement belongs to one of them:'); A.forEach(a=>B(`${a.name} (${a.cur})`));
+    T(`For a statement from any other account, use the bank or card name and add that account to "accounts". The app's main currency is ${main}.`); }
+  else if(generic) T('Ask the person for the names of their accounts as they appear in the app (Money > Accounts) and use them exactly in "account". If they do not know, use the bank or card name, for example "Sparkasse" or "HDFC credit card", and add each account to "accounts".');
+  else T('No accounts yet. Use the bank or card name, for example "Sparkasse" or "HDFC credit card", and add each account to "accounts".');
   H("Rules for each transaction");
   ["One entry per real booking line. Leave out opening and closing balance lines, totals, and pending or declined items.",
    "date: the booking date as YYYY-MM-DD.",
@@ -3784,12 +3790,14 @@ function claudeGuideLines(){
   ["It is valid JSON: no comments and no trailing commas.",'"format" is exactly "eurorupee-import" and "version" is 1.',"Every transaction has date, desc, amount above 0, dir, currency, category, account and ref, and every ref is different.",
    "Where a statement shows its totals of money in and out, your totals for that account match them."].forEach(B);
   return L; }
+function claudeGuidePdfGeneral(){ saveFile("eurorupee-guide-for-claude-general.pdf", makePdf(claudeGuideLines(true))); showSave("General guide ready"); }
 function claudeGuidePdf(){ saveFile("eurorupee-guide-for-claude.pdf", makePdf(claudeGuideLines())); showSave("Guide for Claude ready"); }
 async function claudeCopy(){ try{ await navigator.clipboard.writeText(CL_MSG); showSave("Message copied"); }catch(e){ const i=$("#clMsg"); if(i){ i.focus(); i.select(); } showSave("Select the message and copy it"); } }
 function claudeCardHTML(){ return `<div class="card" style="padding:16px;margin-top:12px"><div class="pt-s">Let Claude sort your statements</div>
     <p class="hint" style="margin-top:4px">For screenshots, photos or statements this app can't read. Claude turns them into one file for this app.</p>
     <ol class="hint" style="margin:8px 0 12px 18px;padding:0;line-height:1.6"><li>Download the guide.</li><li>In Claude, attach the guide and your statements, then send the message below.</li><li>Download the file Claude makes, choose it above and tap Read statements.</li></ol>
     <button class="btn lime" onclick="claudeGuidePdf()">${ic("down","s")}Download guide for Claude (PDF)</button>
+    <p class="hint" style="margin:8px 0 0">It lists your account names, so Claude uses the same ones. <button type="button" class="link-in" onclick="claudeGuidePdfGeneral()">Download a general one to share</button></p>
     <div class="row" style="margin-top:10px"><input id="clMsg" readonly value="${escapeHtml(CL_MSG)}" aria-label="Message for Claude" style="flex:1;min-width:0"><button class="btn" onclick="claudeCopy()">Copy</button></div></div>`; }
 /* reports: a week, a month, 3 or 6 months or a year, on screen and as PDF */
 let repKind="week", repOff=0;
