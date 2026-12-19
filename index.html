@@ -2658,7 +2658,7 @@ html body #view .hb[onclick*="openPayday"],html[data-theme] body #view .hb[oncli
         <button class="mi" role="menuitem" onclick="closeMenus();switchToTab('goals')"><svg class="ico" aria-hidden="true"><use href="#i-target"/></svg>Savings goals</button>
         <button class="mi" role="menuitem" onclick="closeMenus();srOpen()"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>Search spends</button>
         <button class="mi" role="menuitem" onclick="closeMenus();repOpen('year')"><svg class="ico" aria-hidden="true"><use href="#i-calendar-days"/></svg>Salary &amp; reports</button>
-        <button class="mi" role="menuitem" onclick="closeMenus();claudeGuidePdf()"><svg class="ico" aria-hidden="true"><use href="#i-down"/></svg>Guide for Claude (PDF)</button>
+        <button class="mi" role="menuitem" onclick="closeMenus();claudeShare(false)"><svg class="ico" aria-hidden="true"><use href="#i-send"/></svg>Guide for Claude (PDF)</button>
         <button class="mi" role="menuitem" onclick="closeMenus();doExportExcel()"><svg class="ico" aria-hidden="true"><use href="#i-sheet"/></svg>Export to Excel</button>
         <button class="mi" role="menuitem" onclick="closeMenus();doExportCSV()"><svg class="ico" aria-hidden="true"><use href="#i-receipt"/></svg>Export as CSV</button>
         <button class="mi" role="menuitem" onclick="closeMenus();openData()"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Backup &amp; data</button>
@@ -2858,7 +2858,7 @@ html body #view .hb[onclick*="openPayday"],html[data-theme] body #view .hb[oncli
       <button class="li" style="width:100%;text-align:left" onclick="replayTour()"><span class="it a"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg></span><span class="gw"><span class="nm" style="display:block">Replay tour</span><span class="mt2" style="display:block">A quick walk through the app</span></span><svg class="ico s" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
       <button class="li" style="width:100%;text-align:left" onclick="openClear()"><span class="it c"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg></span><span class="gw"><span class="nm" style="display:block">Clear all data</span><span class="mt2" style="display:block">Start fresh. This can't be undone</span></span><svg class="ico s" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
     </div>
-    <div class="row" style="margin-top:10px;align-items:center"><p class="hint" id="appVer" style="margin:0 2px;flex:1">App version 51</p><button class="btn ghost" type="button" onclick="upManual()">Check for updates</button></div>
+    <div class="row" style="margin-top:10px;align-items:center"><p class="hint" id="appVer" style="margin:0 2px;flex:1">App version 52</p><button class="btn ghost" type="button" onclick="upManual()">Check for updates</button></div>
     <div class="acts"><button class="btn ghost" onclick="closeModal('dataModal')">Close</button></div>
   </div>
 </div>
@@ -3707,7 +3707,7 @@ function srRun(picked){ const q=$("#srQ").value.trim(), box=$("#srBody"), sug=$(
     ${latest.map(r=>`<button type="button" class="dt-row" onclick="closeModal('srModal');dtEdit('${r.d}',${r.j})"><span class="dt-n">${escapeHtml(String(r.n).slice(0,40))}<small>${new Date(r.d+"T00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}, ${escapeHtml(catOf(r.c).n)}${r.accN?", "+escapeHtml(r.accN):""}</small></span><b>${fmtIn(r.a||r.v, r.cur||getCurrency().code)}</b></button>`).join("")}
     <p class="hint" style="margin-top:10px">Tap a spend to change it.</p>`;
   srBar(M.length-1); }
-const APP_VER="51";   /* keep the same number as sw.js (fp-v51) */
+const APP_VER="52";   /* keep the same number as sw.js (fp-v52) */
 /* ===== updates: the app checks for a newer version when it opens or comes back, and offers to load it ===== */
 let _upAt=0, _upShown=false;
 async function upLatest(){ try{ const r=await fetch("sw.js?check="+Date.now(), {cache:"no-store"}); const m=(await r.text()).match(/fp-v(\d+)/); return m?+m[1]:0; }catch(e){ return 0; } }
@@ -3790,14 +3790,18 @@ function claudeGuideLines(generic){
   ["It is valid JSON: no comments and no trailing commas.",'"format" is exactly "eurorupee-import" and "version" is 1.',"Every transaction has date, desc, amount above 0, dir, currency, category, account and ref, and every ref is different.",
    "Where a statement shows its totals of money in and out, your totals for that account match them."].forEach(B);
   return L; }
+/* on a phone: open the share list (pick the Claude app) with the guide and the message; elsewhere: download it */
+async function claudeShare(generic){ const name=generic?"eurorupee-guide-for-claude-general.pdf":"eurorupee-guide-for-claude.pdf", blob=makePdf(claudeGuideLines(!!generic));
+  try{ const f=new File([blob], name, {type:"application/pdf"}); if(navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], title:"Guide for Claude", text:CL_MSG}); return; } }catch(e){ if(e && e.name==="AbortError") return; }
+  saveFile(name, blob); showSave("Guide downloaded. Attach it in Claude with your statements"); }
 function claudeGuidePdfGeneral(){ saveFile("eurorupee-guide-for-claude-general.pdf", makePdf(claudeGuideLines(true))); showSave("General guide ready"); }
 function claudeGuidePdf(){ saveFile("eurorupee-guide-for-claude.pdf", makePdf(claudeGuideLines())); showSave("Guide for Claude ready"); }
 async function claudeCopy(){ try{ await navigator.clipboard.writeText(CL_MSG); showSave("Message copied"); }catch(e){ const i=$("#clMsg"); if(i){ i.focus(); i.select(); } showSave("Select the message and copy it"); } }
 function claudeCardHTML(){ return `<div class="card" style="padding:16px;margin-top:12px"><div class="pt-s">Let Claude sort your statements</div>
     <p class="hint" style="margin-top:4px">For screenshots, photos or statements this app can't read. Claude turns them into one file for this app.</p>
-    <ol class="hint" style="margin:8px 0 12px 18px;padding:0;line-height:1.6"><li>Download the guide.</li><li>In Claude, attach the guide and your statements, then send the message below.</li><li>Download the file Claude makes, choose it above and tap Read statements.</li></ol>
-    <button class="btn lime" onclick="claudeGuidePdf()">${ic("down","s")}Download guide for Claude (PDF)</button>
-    <p class="hint" style="margin:8px 0 0">It lists your account names, so Claude uses the same ones. <button type="button" class="link-in" onclick="claudeGuidePdfGeneral()">Download a general one to share</button></p>
+    <ol class="hint" style="margin:8px 0 12px 18px;padding:0;line-height:1.6"><li>Tap Share guide to Claude and pick the Claude app, or download the PDF.</li><li>In Claude, add your statements to the same message and send it.</li><li>Download the file Claude makes, choose it above and tap Read statements.</li></ol>
+    <div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn lime" onclick="claudeShare(false)">${ic("send","s")}Share guide to Claude</button><button class="btn" onclick="claudeGuidePdf()">${ic("down","s")}Download PDF</button></div>
+    <p class="hint" style="margin:8px 0 0">On your phone, pick the Claude app in the share list. The guide lists your account names, so Claude uses the same ones. <button type="button" class="link-in" onclick="claudeShare(true)">Share a general one with someone</button></p>
     <div class="row" style="margin-top:10px"><input id="clMsg" readonly value="${escapeHtml(CL_MSG)}" aria-label="Message for Claude" style="flex:1;min-width:0"><button class="btn" onclick="claudeCopy()">Copy</button></div></div>`; }
 /* reports: a week, a month, 3 or 6 months or a year, on screen and as PDF */
 let repKind="week", repOff=0;
