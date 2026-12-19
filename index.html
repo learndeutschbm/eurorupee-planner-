@@ -2791,7 +2791,7 @@ html body #view .hb[onclick*="openPayday"],html[data-theme] body #view .hb[oncli
 <div class="modal" id="srModal">
   <div class="sheet dt-sheet" role="dialog" aria-modal="true" aria-labelledby="srTitle">
     <h3><span class="ti"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg></span><span id="srTitle">Search spends</span></h3>
-    <label class="sr-box"><svg class="ico s" aria-hidden="true"><use href="#i-search"/></svg><input id="srQ" type="search" placeholder="Tesla, Lidl, account fee" autocomplete="off" enterkeyhint="search" aria-label="Search your spends" oninput="srType()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();srRun(true)}"></label>
+    <label class="sr-box"><svg class="ico s" aria-hidden="true"><use href="#i-search"/></svg><input id="srQ" type="search" placeholder="Lidl, Amazon, account fee" autocomplete="off" enterkeyhint="search" aria-label="Search your spends" oninput="srType()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();srRun(true)}"></label>
     <div class="qa-chips" id="srSug" aria-label="Suggestions"></div>
     <div id="srBody"></div>
     <div class="acts"><button class="btn ghost" onclick="closeModal('srModal')">Close</button></div>
@@ -2856,7 +2856,7 @@ html body #view .hb[onclick*="openPayday"],html[data-theme] body #view .hb[oncli
       <button class="li" style="width:100%;text-align:left" onclick="replayTour()"><span class="it a"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg></span><span class="gw"><span class="nm" style="display:block">Replay tour</span><span class="mt2" style="display:block">A quick walk through the app</span></span><svg class="ico s" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
       <button class="li" style="width:100%;text-align:left" onclick="openClear()"><span class="it c"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg></span><span class="gw"><span class="nm" style="display:block">Clear all data</span><span class="mt2" style="display:block">Start fresh. This can't be undone</span></span><svg class="ico s" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
     </div>
-    <p class="hint" id="appVer" style="margin:10px 2px 0">App version 48</p>
+    <p class="hint" id="appVer" style="margin:10px 2px 0">App version 49</p>
     <div class="acts"><button class="btn ghost" onclick="closeModal('dataModal')">Close</button></div>
   </div>
 </div>
@@ -4956,7 +4956,7 @@ function renderOverview(){
   const debtList = D ? (D.sbi?[{l:D.sbi.name, v:D.sbi.left, sub:`EMI ${inrTxt(D.sbi.emi)} · ${D.sbi.free?"paid off ~"+D.sbi.free.toLocaleDateString("en-GB",{month:"short",year:"numeric"}):"interest is higher than the EMI"}`}]:[]).concat(D.loans.map(r=>({l:r.name, v:r.left, sub:`${r.n} EMI${r.n>1?"s":""} left · last ${new Date(r.end+"T00:00").toLocaleDateString("en-GB",{month:"short",year:"numeric"})}`}))) : [];
   view(`
     ${pageHead("Spending you can change","Focus")}
-    <button type="button" class="fo-search" onclick="srOpen()"><svg class="ico s" aria-hidden="true"><use href="#i-search"/></svg><span>Search spends, e.g. Tesla or account fee</span></button>
+    <button type="button" class="fo-search" onclick="srOpen()"><svg class="ico s" aria-hidden="true"><use href="#i-search"/></svg><span>Search spends, e.g. Lidl or account fee</span></button>
     <div class="mt">${foHTML()}</div>
     <div class="sec-h" style="margin-top:24px"><h2>Everything, including needed costs</h2></div>
     <div class="ov-per" role="group" aria-label="Period">${[["this","This month"],["last","Last month"],["year","This year"]].map(([k,l])=>`<button class="${ovPer===k?"on":""}" onclick="ovSet('${k}')">${l}</button>`).join("")}</div>
