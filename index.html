@@ -2797,7 +2797,7 @@ html .logo.has-photo,html[data-theme="dark"] .logo.has-photo,[data-theme="dark"]
 #pt-money input[type=checkbox]{width:20px!important;height:20px!important;min-height:0!important;flex:none;margin:0;padding:0;-webkit-appearance:checkbox;appearance:auto;accent-color:var(--text2);box-shadow:none;border:0}
 .rrow{display:grid;grid-template-columns:1fr auto auto;gap:12px;padding:8px 0;border-top:1px solid var(--line);font:500 var(--fs-label) var(--font)}
 .rrow.r4{grid-template-columns:1fr auto auto auto;gap:10px}.rrow.r4 b{min-width:60px}.rrow.hd{border-top:0;padding-top:2px;color:var(--muted)}.rrow.hd b{font-weight:500}
-.rrow .rl{display:flex;flex-direction:column;gap:6px;min-width:0}.rrow .rl em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rrow b.pc{min-width:40px;color:var(--muted);font-weight:500}.rrow b.neg{color:var(--coral-ink)}
+.rrow .rl{display:flex;flex-direction:column;gap:6px;min-width:0}.rrow .rl em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rrow b.pc{min-width:40px;color:var(--muted);font-weight:500}.rrow b.neg{color:var(--coral-ink)}.rrow b.pos{color:var(--pos)}.rrow.r2{grid-template-columns:minmax(0,1fr) auto}.rrow.r2 .rl em{white-space:normal;overflow:visible}
 html body .qa-chips .chip.on{background:var(--sel)!important;color:var(--on-sel)!important;border-color:transparent!important}
 .rbar{display:block;height:4px;border-radius:2px;background:var(--line);overflow:hidden}.rbar i{display:block;height:100%;border-radius:2px;background:var(--accent)}.rep-hint{margin:8px 0 0}.rrow b{font-family:var(--font-num,var(--font));text-align:right;min-width:78px}
 #remBanner:not([hidden]){display:flex}.ft-row{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid rgba(127,127,127,.18);font:500 var(--fs-label) var(--font)}
@@ -3085,7 +3085,7 @@ html body #view .hb[onclick*="openPayday"],html[data-theme] body #view .hb[oncli
       <button class="li" style="width:100%;text-align:left" onclick="replayTour()"><span class="it a"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg></span><span class="gw"><span class="nm" style="display:block">Replay tour</span><span class="mt2" style="display:block">A quick walk through the app</span></span><svg class="ico s" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
       <button class="li" style="width:100%;text-align:left" onclick="openClear()"><span class="it c"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg></span><span class="gw"><span class="nm" style="display:block">Clear all data</span><span class="mt2" style="display:block">Start fresh. This can't be undone</span></span><svg class="ico s" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
     </div>
-    <div class="row" style="margin-top:10px;align-items:center"><p class="hint" id="appVer" style="margin:0 2px;flex:1">App version 56</p><button class="btn ghost" type="button" onclick="upManual()">Check for updates</button></div>
+    <div class="row" style="margin-top:10px;align-items:center"><p class="hint" id="appVer" style="margin:0 2px;flex:1">App version 57</p><button class="btn ghost" type="button" onclick="upManual()">Check for updates</button></div>
     <button class="btn" type="button" style="width:100%;margin-top:8px" onclick="shareApp()"><svg class="ico s" aria-hidden="true"><use href="#i-gift"/></svg>Share this app with someone</button>
     <p class="hint" style="margin:6px 2px 0">Only the link is shared. Your data stays on this phone.</p>
     <div class="acts"><button class="btn ghost" onclick="closeModal('dataModal')">Close</button></div>
@@ -3905,6 +3905,103 @@ function xDel(id){
   xfSave(L.filter(v=>v.id!==id)); render(); if(currentTab==="money") showSub("money","ind");
 }
 
+/* ===== Interest: what interest and charges cost you, and what you earned. Shows only: nothing here changes a balance ===== */
+let intPer="h6"; try{ const v=localStorage.getItem("int_per"); if(["q3","h6","y12"].includes(v)) intPer=v; }catch(e){}
+const INT_OD=/overdraft interest|soll ?zins|[uü]berziehungszins|ueberziehungszins|dispo ?zins|\bzinsen\b/i;
+const INT_PAID=/emi int|interest amount|finance charge|interest charged|interest on|\binterest\b/i;
+const INT_GST=/\b[ics]?gst\b|goods & services tax/i;
+const INT_FEE=/account fees?|kontof[uü]hrung|entgelt|card fee|(debit|credit) card (annual |renewal |issuance )?(fee|charge)|annual fee|membership fee|sms charge|\bamc\b|min(imum)? ?(avg|average)? ?bal|maintenance charge|late (payment )?fee|late pay|penal|over ?limit/i;
+const INT_EARN=/interest|int\.?\s?pd|zinsen|haben ?zins|zinsgutschrift/i;
+function intStore(){ return getJSON("interest_v1", []); }
+/* one list of lines from saved statements and from imported interest lines (card statements and accounts not in the app) */
+function intLines(){ const L=[], have={}, key=x=>[x.src,x.date,(+x.amt).toFixed(2),x.kind].join("|");
+  stStore().forEach(r=>{ const d=String(r.desc||""), base={date:r.date, src:r.acc||"", amt:+r.amt, cur:r.cur||getCurrency().code, desc:d}; let k=null;
+    if(r.dir==="out"){ if(INT_OD.test(d)) k="od"; else if(INT_GST.test(d) && /interest|fee|charge|gst @/i.test(d)) k="gst"; else if(INT_FEE.test(d)) k="fee"; else if(INT_PAID.test(d) && r.cat!=="emi") k="int"; }
+    else if(r.dir==="in" && INT_EARN.test(d) && r.cat!=="own") k="earn";
+    if(k){ const x={...base, kind:k}; L.push(x); have[key(x)]=(have[key(x)]||0)+1; } });
+  /* lines imported from card statements and from accounts that aren't in the app; one already in your statements isn't counted twice */
+  const K={interest:"int", gst:"gst", fee:"fee", earned:"earn", overdraft:"od"};
+  intStore().forEach(x=>{ const k=K[x.kind]; if(!k) return; const y={date:x.date, src:x.src, amt:+x.amt, cur:x.cur||"INR", desc:x.desc||"", kind:k}; if(have[key(y)]>0){ have[key(y)]--; return; } L.push(y); });
+  return L.sort((a,b)=>b.date.localeCompare(a.date)); }
+function intRange(){ const t=new Date(); t.setHours(0,0,0,0), m={q3:2, h6:5, y12:11}[intPer]??5;
+  return {S:ymd(new Date(t.getFullYear(), t.getMonth()-m, 1)), E:ymd(t), label:{q3:"last 3 months", h6:"last 6 months", y12:"last 12 months"}[intPer]||"last 6 months"}; }
+/* overdraft: rebuild each day's closing balance from the statement rows, learn the rate from the last charge, and estimate the next one */
+function odEst(a){ const rows=stStore().filter(r=>r.acc===a.name && /^\d{4}-\d{2}-\d{2}$/.test(r.date||"")).sort((x,y)=>x.date.localeCompare(y.date)); if(rows.length<10) return null;
+  const first=rows[0].date, last=rows[rows.length-1].date, sb=getJSON("stmt_bal_v1",{})[a.name];
+  /* the statement's own end balance is the anchor; the balance typed in the app is only a fallback, since in-app spends change it */
+  const anc = sb && sb.date>=first ? {bal:+sb.bal, date:sb.date, st:true} : (a.at && a.at>=first ? {bal:+a.bal, date:a.at, st:false} : null); if(!anc) return null;
+  const sg={}; rows.forEach(r=>{ sg[r.date]=(sg[r.date]||0)+(r.dir==="in"?+r.amt:-r.amt); });
+  const eod={}, until=anc.date>last?anc.date:last; let b=anc.bal;
+  for(let d=new Date(anc.date+"T00:00"); ymd(d)>=first; d=addDays(d,-1)){ const k=ymd(d); eod[k]=b; b-=sg[k]||0; }
+  b=anc.bal; for(let d=addDays(new Date(anc.date+"T00:00"),1); ymd(d)<=until; d=addDays(d,1)){ const k=ymd(d); b+=sg[k]||0; eod[k]=b; }
+  const neg=(s,e)=>{ let tt=0,n=0; for(let d=new Date(s+"T00:00"); ymd(d)<=e; d=addDays(d,1)){ const v=eod[ymd(d)]; if(v!=null && v<0){ tt+=-v; n++; } } return {t:tt,n}; };
+  const ch=rows.filter(r=>r.dir==="out" && INT_OD.test(r.desc||"")), mBack=(dt,m)=>{ const x=new Date(dt+"T00:00"); return ymd(new Date(x.getFullYear(), x.getMonth()-m, 1)); };
+  const gap = ch.length>1 ? Math.max(1, Math.round((new Date(ch[ch.length-1].date+"T00:00")-new Date(ch[ch.length-2].date+"T00:00"))/864e5/30.44)) : 3;
+  /* the rate: the last charge divided by the overdraft it was for */
+  let rate=null, rateFrom=null; for(let i=ch.length-1;i>=0;i--){ const c=ch[i], end=ymd(addDays(new Date(c.date+"T00:00"),-1)), st=i>0?ch[i-1].date:mBack(c.date,gap);
+    if(st<first) continue; const {t:tt}=neg(st,end); if(tt>0){ rate=+c.amt*365/tt; rateFrom=c.date; break; } }
+  const own=getJSON("od_rate_v1",{})[a.id]; if(own>0){ rate=own/100; rateFrom=null; }
+  const since = ch.length ? ch[ch.length-1].date : mBack(ymd(new Date()), new Date().getMonth()%3);
+  const cur=neg(since, until), minK=Object.keys(eod).filter(k=>k>=since).sort((x,y)=>eod[x]-eod[y])[0];
+  if(!ch.length && !cur.n) return null;
+  const nx=new Date(since+"T00:00"); nx.setMonth(nx.getMonth()+gap); if(!ch.length){ nx.setDate(1); }
+  return {a, ch, rate, rateFrom, since, until, anchorSt:anc.st, days:cur.n, sum:cur.t, next:ymd(nx), expected: rate!=null ? cur.t*rate/365 : null, low: minK!=null && eod[minK]<0 ? {d:minK, v:eod[minK]} : null}; }
+function odRateSet(id, v){ const m=getJSON("od_rate_v1",{}); const n=parseFloat(String(v).replace(",",".")); if(n>0) m[id]=n; else delete m[id]; localStorage.setItem("od_rate_v1", JSON.stringify(m)); render(); showSub("money","int"); }
+/* the education loan from the Loans tracker, the same numbers Plan uses */
+function intLoan(){ const {sbi}=loanSchedules(); if(!sbi||!(sbi.bal>0)||!(sbi.rate>0)) return null;
+  const r=sbi.rate/1200, mi=sbi.bal*r; let b=sbi.bal, y=0; for(let i=0;i<12 && b>0;i++){ const it=b*r; y+=it; b=Math.max(0,b+it-(sbi.emi||0)); }
+  let st={}; try{ st=JSON.parse(localStorage.getItem("payment_tracker_v2")||"{}")||{}; }catch(e){}
+  const ticks=Object.entries(st.done||{}).filter(([k,v])=>k.startsWith("sbi|") && v && (v.paidOn||k.slice(4)));
+  return {name:sbi.name, rate:sbi.rate, bal:sbi.bal, emi:sbi.emi||0, monthly:mi, principal:Math.max(0,(sbi.emi||0)-mi), next12:y, asOf:st.sbi&&st.sbi.date, ticks:ticks.map(([k,v])=>v.paidOn||k.slice(4))}; }
+function intPerSet(k){ intPer=k; try{ localStorage.setItem("int_per",k); }catch(e){} render(); showSub("money","int"); }
+function intPaidHTML(){ const main=getCurrency().code, {S,E,label}=intRange(), L=intLines(), P=L.filter(x=>x.date>=S&&x.date<=E), tM=x=>(+x.amt)*fxRate(x.cur,main);
+  const dL=d=>new Date(d+"T00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}), dS=d=>new Date(d+"T00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+  const by=k=>P.filter(x=>x.kind===k), tot=k=>sum(by(k),tM), both=v=>`<b>${eurTxt(v*fxRate(main,"EUR"))}</b><b>${inrTxt(Math.round(v*fxRate(main,"INR")))}</b>`;
+  const paid=tot("od")+tot("int")+tot("gst")+tot("fee"), earn=tot("earn"), ODs=accList().map(odEst).filter(o=>o && (o.ch.length || getJSON("od_rate_v1",{})[o.a.id]>0 || (o.anchorSt && o.days>0))), loan=intLoan();
+  const group=X=>{ const m=new Map(); X.forEach(x=>{ if(!m.has(x.src)) m.set(x.src,[]); m.get(x.src).push(x); }); return [...m.entries()].sort((a,b)=>sum(b[1],tM)-sum(a[1],tM)); };
+  const loanSrc=new Set(by("int").map(x=>x.src)), loanX=P.filter(x=>loanSrc.has(x.src) && x.kind!=="earn" && x.kind!=="od"), feeX=P.filter(x=>!loanSrc.has(x.src) && (x.kind==="fee"||x.kind==="gst"));
+  const sm=(X,k)=>sum(X.filter(x=>x.kind===k),x=>+x.amt), cu=X=>X[0].cur;
+  const line=x=>`<div class="rrow r2"><span class="rl"><em>${escapeHtml(String(x.desc||x.src).slice(0,64))}</em><small class="hint" style="margin:0">${dL(x.date)}, ${escapeHtml(x.src)}</small></span><b>${fmtIn(x.amt,x.cur)}</b></div>`;
+  const pct=(v,d)=>String(+(+v).toFixed(d))+"%";
+  /* other loans in the tracker with no interest lines in any statement */
+  const {loans}=loanSchedules(), words=s=>String(s).toLowerCase().match(/[a-z]{3,}|\d{4}/g)||[], srcW=new Set([...loanSrc].flatMap(words));
+  const noInfo=loans.filter(l=>{ const c=fcCalc(l, lrFor(l)); return !c.has && !words(l.name).some(w=>srcW.has(w) && !["loan","card","bank","emi","emis","all"].includes(w)); });
+  const withRate=loans.map(l=>({l, c:fcCalc(l, lrFor(l))})).filter(x=>x.c.has && x.c.intMonth>0 && !words(x.l.name).some(w=>srcW.has(w) && !["loan","card","bank","emi","emis","all"].includes(w)));
+  const chips=`<div class="qa-chips" role="group" aria-label="Period" style="margin-top:0">${[["q3","3 months"],["h6","6 months"],["y12","12 months"]].map(([k,l])=>`<button type="button" class="chip ${intPer===k?"on":""}" aria-pressed="${intPer===k}" onclick="intPerSet('${k}')">${l}</button>`).join("")}</div>`;
+  return `<div>${chips}
+  <div class="card" style="padding:16px;margin-top:12px"><div class="pt-s">Interest and fees you paid, ${label}</div>
+    <div class="dt-head" style="margin:4px 0 6px"><b>${eurTxt(paid*fxRate(main,"EUR"))}</b><span>about ${inrTxt(Math.round(paid*fxRate(main,"INR")))}</span></div>
+    <div class="rrow"><span>Overdraft interest</span>${both(tot("od"))}</div>
+    <div class="rrow"><span>Interest on card loans and EMIs</span>${both(tot("int"))}</div>
+    <div class="rrow"><span>GST on interest and fees</span>${both(tot("gst"))}</div>
+    <div class="rrow"><span>Card and bank fees</span>${both(tot("fee"))}</div>
+    <div class="rrow"><span>Interest you earned</span><b class="pos">${eurTxt(earn*fxRate(main,"EUR"))}</b><b class="pos">${inrTxt(Math.round(earn*fxRate(main,"INR")))}</b></div>
+    <p class="hint rep-hint">Only shown here. These amounts are already in your statements and balances, so nothing on this page changes an account.</p></div>
+  ${ODs.map(o=>{ const rt=o.rate!=null?o.rate*100:null, ownR=getJSON("od_rate_v1",{})[o.a.id]; return `<div class="card" style="padding:16px;margin-top:12px"><div class="pt-s">Overdraft interest, ${escapeHtml(o.a.name)}</div>
+    ${o.expected!=null?`<div class="dt-head" style="margin:4px 0 2px"><b>${fmtIn(+o.expected.toFixed(2),o.a.cur)}</b><span>expected next, around ${dL(o.next)}</span></div>
+      <p class="hint" style="margin:0 0 6px">${dS(o.since)} to ${dL(o.until)}: ${o.days?`${o.days} day${o.days===1?"":"s"} below zero${o.low?`, lowest <span style="white-space:nowrap">${fmtIn(o.low.v,o.a.cur)}</span> on ${dS(o.low.d)}`:""}`:"no days below zero"}. Worked out at ${pct(rt,1)} a year${o.rateFrom?`, the rate behind the ${fmtIn((o.ch.find(c=>c.date===o.rateFrom)||{}).amt,o.a.cur)} charged on ${dS(o.rateFrom)}`:", the rate you set"}. Days below zero after ${dS(o.until)} add to it.${o.anchorSt?"":" Load a newer statement for a closer figure."}</p>`
+      :`<p class="hint" style="margin:4px 0 6px">${o.days} day${o.days===1?"":"s"} below zero since ${dS(o.since)}. Add the bank's overdraft rate below to see the interest to expect.</p>`}
+    ${o.ch.slice().reverse().slice(0,6).map(c=>`<div class="rrow r2"><span>Charged ${dL(c.date)}</span><b>${fmtIn(c.amt,o.a.cur)}</b></div>`).join("")}
+    <label class="pf-r" style="margin-top:6px"><span>Overdraft rate, % a year</span><input inputmode="decimal" placeholder="${rt!=null&&!ownR?"worked out: "+pct(rt,1):"e.g. 12"}" value="${ownR||""}" onchange="odRateSet('${o.a.id}',this.value)" aria-label="Overdraft rate for ${escapeHtml(o.a.name)}, % a year"></label></div>`; }).join("")}
+  <div class="card" style="padding:16px;margin-top:12px"><div class="pt-s">Interest on loans</div>
+    ${loanSrc.size?group(loanX).map(([s,X])=>`<div class="rrow r2"><span class="rl"><em>${escapeHtml(s)}</em><small class="hint" style="margin:0">interest ${fmtIn(+sm(X,"int").toFixed(2),cu(X))}${sm(X,"gst")?`, GST ${fmtIn(+sm(X,"gst").toFixed(2),cu(X))}`:""}${sm(X,"fee")?`, fees ${fmtIn(+sm(X,"fee").toFixed(2),cu(X))}`:""}</small></span><b>${fmtIn(+sum(X,x=>+x.amt).toFixed(2),cu(X))}</b></div>`).join("")
+      :`<p class="hint" style="margin:4px 0 8px">No card or EMI interest in your statements for the ${label}. Load your credit card statements in Statements (or let Claude sort them with the guide there) and their interest lines show up here.</p>`}
+    ${loan?`<div class="pt-s" style="margin:16px 0 2px">${escapeHtml(loan.name)}, estimate</div>
+      <div class="rrow r2"><span>Interest each month now</span><b>${inrTxt(Math.round(loan.monthly))}</b></div>
+      ${loan.emi?`<div class="rrow r2"><span>Of your ${inrTxt(loan.emi)} EMI, paying off the loan</span><b>${inrTxt(Math.round(loan.principal))}</b></div>`:""}
+      ${loan.ticks.filter(d=>d>=S&&d<=E).length?`<div class="rrow r2"><span>Interest in the EMIs you ticked, ${label}</span><b>${inrTxt(Math.round(Math.min(loan.emi,loan.monthly)*loan.ticks.filter(d=>d>=S&&d<=E).length))}</b></div>`:""}
+      <div class="rrow r2"><span>Interest in the next 12 months</span><b>${inrTxt(Math.round(loan.next12))}</b></div>
+      <p class="hint rep-hint">${pct(loan.rate,2)} a year on about ${inrTxt(Math.round(loan.bal))} still to pay, from the Loans tracker. The bank's loan statement has the exact figures.</p>`:""}
+    ${withRate.map(x=>`<div class="rrow r2"><span class="rl"><em>${escapeHtml(x.l.name)}</em><small class="hint" style="margin:0">estimate, ${pct(x.c.rate,2)} a year</small></span><b>${inrTxt(Math.round(x.c.intMonth))} a month</b></div>`).join("")}
+    ${noInfo.length?`<p class="hint rep-hint">No interest figures yet for ${noInfo.map(l=>escapeHtml(l.name)).join(", ")}. Add their rate in Plan to see it.</p>`:""}
+    ${loan||loans.length?`<div class="row" style="margin-top:10px"><button class="btn ghost sm" onclick="switchToTab('plan');setTimeout(()=>showSub('plan',isSimple()?'pay':'int'),0)">${ic("trending","s")}Ways to pay less interest</button></div>`:""}
+    ${by("int").length?`<details style="margin-top:10px"><summary class="hint" style="cursor:pointer">Every interest line (${by("int").length})</summary>${by("int").slice(0,80).map(line).join("")}</details>`:""}</div>
+  ${feeX.length?`<div class="card" style="padding:16px;margin-top:12px"><div class="pt-s">Bank fees</div>${group(feeX).map(([s,X])=>`<div class="rrow r2"><span class="rl"><em>${escapeHtml(s)}</em><small class="hint" style="margin:0">${X.length} charge${X.length===1?"":"s"}</small></span><b>${fmtIn(+sum(X,x=>+x.amt).toFixed(2),cu(X))}</b></div>`).join("")}
+    <details style="margin-top:8px"><summary class="hint" style="cursor:pointer">Every fee (${feeX.length})</summary>${feeX.slice(0,60).map(line).join("")}</details></div>`:""}
+  <div class="card" style="padding:16px;margin-top:12px"><div class="pt-s">Interest you earned</div>
+    ${by("earn").length?group(by("earn")).map(([s,X])=>`<div class="rrow r2"><span class="rl"><em>${escapeHtml(s)}</em><small class="hint" style="margin:0">${X.slice(0,4).map(x=>`${dS(x.date)}: ${fmtIn(x.amt,x.cur)}`).join(", ")}</small></span><b class="pos">${fmtIn(+sum(X,x=>+x.amt).toFixed(2),cu(X))}</b></div>`).join("")
+      :`<p class="hint" style="margin:4px 0 0">No savings interest in your statements for the ${label}.</p>`}
+    <p class="hint rep-hint">Savings interest is already in your balance, so it isn't added again.</p></div></div>`; }
 /* ===== search your spends: a shop, payee, account or word, with today, this week, this month, 6 months and this year ===== */
 const SR_SYN=[["fee","fees","charge","charges","entgelt","gebuhr","gebuehr","kontofuhrung","kontofuehrung","abschluss"],["account","konto"],["canteen","cantine","kantine","mensa"],["rent","miete"],["salary","gehalt","lohn"],["fuel","petrol","tanken","diesel"],["recharge","mobile","phone","handy"]];
 const SR_STOP=new Set(["the","my","of","for","and","in","at","on","a","an","to","from","how","much","spend","spends","spent"]);
@@ -3954,7 +4051,7 @@ function srRun(picked){ const q=$("#srQ").value.trim(), box=$("#srBody"), sug=$(
     ${latest.map(r=>`<button type="button" class="dt-row" onclick="closeModal('srModal');dtEdit('${r.d}',${r.j})"><span class="dt-n">${escapeHtml(String(r.n).slice(0,40))}<small>${new Date(r.d+"T00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}, ${escapeHtml(catOf(r.c).n)}${r.accN?", "+escapeHtml(r.accN):""}</small></span><b>${fmtIn(r.a||r.v, r.cur||getCurrency().code)}</b></button>`).join("")}
     <p class="hint" style="margin-top:10px">Tap a spend to change it.</p>`;
   srBar(M.length-1); }
-const APP_VER="56";   /* keep the same number as sw.js (fp-v56) */
+const APP_VER="57";   /* keep the same number as sw.js (fp-v56) */
 /* ===== updates: the app checks for a newer version when it opens or comes back, and offers to load it ===== */
 let _upAt=0, _upShown=false;
 async function upLatest(){ try{ const r=await fetch("sw.js?check="+Date.now(), {cache:"no-store"}); const m=(await r.text()).match(/fp-v(\d+)/); return m?+m[1]:0; }catch(e){ return 0; } }
@@ -4021,6 +4118,7 @@ function claudeGuideLines(generic){
    "Card payments in a foreign currency: use the amount charged in the account's currency.",
    'When a statement shows the balance at its end, add the account to "accounts" with that balance and "asof" set to the statement end date.',
    'A credit card statement with an amount due: add it to "bills" with its due date.',
+   'Interest, fees and GST: also add every interest, fee or GST line of a credit card or loan statement to "interest" (format below), and every interest payment from an account that is not in the app. The app shows them in Money > Interest and never changes a balance with them.',
    "Never guess numbers. If something can't be read, leave it out and mention it in the summary.",
    "Privacy: no full card or account numbers in desc. The last 4 digits are fine."].forEach(B);
   H("File format");
@@ -4028,8 +4126,10 @@ function claudeGuideLines(generic){
    '    {"date": "2026-12-15", "desc": "Salary ACME GmbH", "amount": 2500.00, "dir": "in",','     "currency": "EUR", "category": "salary", "account": "Main bank", "ref": "BK-88231"},',
    '    {"date": "2026-12-16", "desc": "Lidl", "amount": 23.45, "dir": "out",','     "currency": "EUR", "category": "groceries", "account": "Main bank", "ref": "2026-12-16|23.45|Lidl"}','  ],',
    '  "accounts": [','    {"name": "Main bank", "currency": "EUR", "balance": 1234.56, "asof": "2026-12-18"}','  ],',
-   '  "bills": [','    {"name": "Credit card bill", "amount": 120.00, "currency": "EUR", "due": "2027-01-07", "paid": false}','  ]','}'].forEach(C);
-  T('Leave out "accounts" or "bills" when there is nothing for them.',{rgb:[0.35,0.42,0.38]});
+   '  "bills": [','    {"name": "Credit card bill", "amount": 120.00, "currency": "EUR", "due": "2027-01-07", "paid": false}','  ],',
+   '  "interest": [','    {"date": "2026-12-09", "kind": "interest", "amount": 412.50, "currency": "INR",','     "source": "HDFC credit card", "desc": "EMI interest 4/12", "ref": "2026-12-09|412.50|int"}','  ]','}'].forEach(C);
+  T('Leave out "accounts", "bills" or "interest" when there is nothing for them.',{rgb:[0.35,0.42,0.38]});
+  T('In "interest", kind is one of: "interest" (interest charged on a card, EMI or loan), "gst" (tax on interest or fees), "fee" (card or bank fees), "overdraft" (overdraft interest), "earned" (interest paid to the person). source is the card or account; use the same name as in "account" when it is one of the app\'s accounts.',{rgb:[0.35,0.42,0.38]});
   H("Only when the person asks for them");
   B('"ious": money lent to or owed by people. Each: {"person": "Name", "dir": "lent" or "owe", "amount": 50, "currency": "EUR", "date": "YYYY-MM-DD", "due": "YYYY-MM-DD", "note": "...", "payments": [{"date": "YYYY-MM-DD", "amount": 20}]}');
   B('"loans": loans and EMIs for the Loans tracker, as {"defs": [{"id": "phone_emi", "name": "Phone EMI", "cat": "loan", "amount": 2500, "due": 10, "total": 12, "startY": 2026, "startM0": 11}]}. cat is "loan" for an EMI or "family" for a payment to family. startY and startM0 give the month of the next payment (startM0: January is 0, December is 11). total is the number of payments from that month, or null when there is no end. id uses only letters, numbers and _.');
@@ -4662,7 +4762,8 @@ function stImportFile(j, fname){
   const loans=defs.length ? {defs, start:(Lj.start && Number.isInteger(Lj.start.y) && Number.isInteger(Lj.start.m0)) ? {y:Lj.start.y, m0:Lj.start.m0} : null,
     sbi:sbOk ? {bal:+sb.bal, date:sb.date, accrued0:+(sb.accrued0||0), rate:+sb.rate, hike:(sb.hike && D.test(sb.hike.date||"") && Number(sb.hike.rate)>0) ? {date:sb.hike.date, rate:+sb.hike.rate} : null} : null,
     opts:(Lj.opts && typeof Lj.opts==="object") ? Object.fromEntries(Object.entries(Lj.opts).filter(([k,v])=>okId(k)).map(([k,v])=>[k,!!v])) : null} : null;
-  return {tx, bills, accounts, ious, loans};
+  const intl=(Array.isArray(j.interest)?j.interest:[]).map(x=>Object.assign({}, x, {date:nd(x.date)})).filter(x=>D.test(x.date||"") && Number(x.amount)>0 && isFinite(Number(x.amount)) && ["interest","gst","fee","earned","overdraft"].includes(x.kind)).map(x=>({date:x.date, src:accName(x.source||x.account||"Card").slice(0,40), kind:x.kind, amt:+Number(x.amount).toFixed(2), cur:cur(x.currency), desc:String(x.desc||"").slice(0,80), ref:x.ref?String(x.ref).slice(0,80):""}));
+  return {tx, bills, accounts, ious, loans, interest:intl};
 }
 /* the tracker has payment history but no loans set up (for example after moving to a new phone without the loans file) */
 function ptkNeedsLoans(){ try{ const st=JSON.parse(localStorage.getItem("payment_tracker_v2")||"{}")||{}; const c=st.custom||{};
@@ -4719,7 +4820,7 @@ function stUnlink(id){
 function stOwnerSave(){ localStorage.setItem("owner_name", ($("#stOwner").value||"").trim()); const n=stLinkTransfers(); showSave(n?`${n} transfers to yourself found`:"Name saved"); render(); showSub("money","stm"); }
 async function stRead(){
   if(stBusy) return; const files=[...($("#stFiles").files||[])]; if(!files.length){ $("#stFiles").click(); return; }
-  stBusy=true; const msg=$("#stMsg"), pw=$("#stPw").value, curSel=$("#stCur").value; const found=[], notes=[], impB=[], impA=[], impI=[]; let impL=null;
+  stBusy=true; const msg=$("#stMsg"), pw=$("#stPw").value, curSel=$("#stCur").value; const found=[], notes=[], impB=[], impA=[], impI=[], impN=[]; let impL=null;
   try{
     stProg(1, "Starting…");
     for(const [fi,f] of files.entries()){
@@ -4728,8 +4829,8 @@ async function stRead(){
         try{ const j=JSON.parse(await f.text()); if(j.format!=="eurorupee-import") throw {message:f.name+" isn't a EuroRupee import file."};
           const r=stImportFile(j, f.name), haveN={}, refSet=new Set(); stStore().forEach(s=>{ const k=[s.acc,s.date,(+s.amt).toFixed(2),s.dir].join("|"); haveN[k]=(haveN[k]||0)+1; if(s.ref) refSet.add((s.acc||"")+"|"+s.ref); });
           let skipJ=0; const freshJ=r.tx.filter(x=>{ const k=[x.acc,x.date,x.amt.toFixed(2),x.dir].join("|"); if(x.ref && refSet.has((x.acc||"")+"|"+x.ref)){ if(haveN[k]>0) haveN[k]--; return true; } if(haveN[k]>0){ haveN[k]--; skipJ++; return false; } return true; });
-          found.push(...freshJ); if(skipJ) notes.push(`${f.name}: ${skipJ} already saved, left out`); impB.push(...r.bills); impA.push(...r.accounts); impI.push(...r.ious); if(r.loans) impL=r.loans;
-          notes.push(`${f.name}: ${[r.tx.length?r.tx.length+" transactions":"", r.bills.length?r.bills.length+" bills":"", r.accounts.length?r.accounts.length+(r.accounts.length>1?" balances":" balance"):"", r.ious.length?r.ious.length+" lend & owe":"", r.loans?r.loans.defs.length+" loans and EMIs":""].filter(Boolean).join(", ")||"nothing to add"}`); stProg((fi+1)/files.length*95, "Read "+f.name);
+          found.push(...freshJ); if(skipJ) notes.push(`${f.name}: ${skipJ} already saved, left out`); impB.push(...r.bills); impA.push(...r.accounts); impI.push(...r.ious); impN.push(...(r.interest||[])); if(r.loans) impL=r.loans;
+          notes.push(`${f.name}: ${[r.tx.length?r.tx.length+" transactions":"", r.bills.length?r.bills.length+" bills":"", r.accounts.length?r.accounts.length+(r.accounts.length>1?" balances":" balance"):"", r.ious.length?r.ious.length+" lend & owe":"", r.loans?r.loans.defs.length+" loans and EMIs":"", (r.interest||[]).length?(r.interest||[]).length+" interest and fee lines":""].filter(Boolean).join(", ")||"nothing to add"}`); stProg((fi+1)/files.length*95, "Read "+f.name);
         }catch(e){ notes.push((e&&e.message)||(f.name+": not a readable file")); }
         continue;
       }
@@ -4746,10 +4847,10 @@ async function stRead(){
       }catch(e){ notes.push((e&&e.message)||String(e)); }
     }
     const raw=(stPending&&stPending.raw)||{};
-    stPending={tx:found, raw, bills:impB, accounts:impA, ious:impI, loans:impL}; stSay(notes.join(" · "));
+    stPending={tx:found, raw, bills:impB, accounts:impA, ious:impI, loans:impL, interest:impN}; stSay(notes.join(" · "));
     if(found.length||impB.length||impA.length||impI.length) stProgDone(`Done · ${[found.length?found.length+" transactions":"", impB.length?impB.length+" bills":"", impA.length?impA.length+(impA.length>1?" balances":" balance"):"", impI.length?impI.length+" lend & owe":""].filter(Boolean).join(", ")}`); else stProgErr(Object.keys(raw).length?"No transactions found by itself. Use “Let AI read them” below.":"Nothing could be read. See the message below.");
   } catch(e){ stProgErr((e&&e.message)||String(e)); } finally { stBusy=false; }
-  render(); showSub("money","stm"); if(stPending.tx.length||stPending.bills.length||stPending.accounts.length||(stPending.ious||[]).length||stPending.loans) setTimeout(()=>{ const el=$("#stReview"); el&&el.scrollIntoView({behavior:"smooth"}); },80);
+  render(); showSub("money","stm"); if(stPending.tx.length||stPending.bills.length||stPending.accounts.length||(stPending.ious||[]).length||stPending.loans||(stPending.interest||[]).length) setTimeout(()=>{ const el=$("#stReview"); el&&el.scrollIntoView({behavior:"smooth"}); },80);
 }
 async function stAiRead(){
   const raw=(stPending&&stPending.raw)||{}, names=Object.keys(raw); if(!names.length) return;
@@ -4780,7 +4881,7 @@ async function stAiSort(){
 }
 function stSetCat(i, v){ const x=stPending&&stPending.tx[i]; if(!x) return; x.cat=v; const L=stLearn(); L[stKey(x.desc)]=v; localStorage.setItem("stmt_learn_v1", JSON.stringify(L)); stPending.tx.forEach(y=>{ if(y!==x && stKey(y.desc)===stKey(x.desc) && y.dir===x.dir) y.cat=v; }); render(); showSub("money","stm"); }
 function stSaveAll(){
-  const P=stPending; if(!P||!(P.tx.length||(P.bills||[]).length||(P.accounts||[]).length||(P.ious||[]).length||P.loans)) return; const keep=[...$$("#stReview input[data-i]")].filter(c=>c.checked).map(c=>P.tx[+c.dataset.i]);
+  const P=stPending; if(!P||!(P.tx.length||(P.bills||[]).length||(P.accounts||[]).length||(P.ious||[]).length||P.loans||(P.interest||[]).length)) return; const keep=[...$$("#stReview input[data-i]")].filter(c=>c.checked).map(c=>P.tx[+c.dataset.i]);
   const add=$("#stDaily")&&$("#stDaily").checked, main=getCurrency().code, S=stStore(), have=new Set(S.map(x=>x.id)); let nS=0, nD=0;
   const seenK={}; P.tx.forEach(x=>{ const k=[x.date,x.amt,x.dir,x.desc].join("|"); seenK[k]=(seenK[k]||0)+1; x._old=stHash(k+(seenK[k]>1?"#"+seenK[k]:"")); x._id = x.ref ? stHash("ref|"+(x.acc||"")+"|"+x.ref) : x._old; });
   const refs=new Set(S.filter(s=>s.ref).map(s=>(s.acc||"")+"|"+s.ref));
@@ -4792,13 +4893,15 @@ function stSaveAll(){
     const id=x._id; if(!have.has(id)){ S.push({id,date:x.date,desc:x.desc,amt:x.amt,dir:x.dir,cur:x.cur,cat:x.cat,acc:x.acc||"",ref:x.ref||""}); have.add(id); if(x.ref) refs.add((x.acc||"")+"|"+x.ref); nS++; } });
   stSave(S); let nI=0;
   if(add) keep.forEach(x=>{ const v=S.find(s=>s.id===x._id); if(v && stDailyAdd(v)){ if(v.dir==="out") nD++; else nI++; } });
-  let nB=0, nA=0, nO=0, nL=0; if(P.loans && $("#stLoans") && $("#stLoans").checked) nL=ptkImportLoans(P.loans);
+  let nB=0, nA=0, nO=0, nL=0, nN=0; if(P.loans && $("#stLoans") && $("#stLoans").checked) nL=ptkImportLoans(P.loans);
+  if((P.interest||[]).length){ const S=intStore(), have=new Set(S.map(x=>x.ref||[x.src,x.date,x.amt,x.kind].join("|"))); P.interest.forEach(x=>{ const k=x.ref||[x.src,x.date,x.amt,x.kind].join("|"); if(have.has(k)) return; have.add(k); S.push(x); nN++; }); localStorage.setItem("interest_v1", JSON.stringify(S)); }
   { const L=iouList(); [...$$("#stReview input[data-o]")].filter(c=>c.checked).map(c=>P.ious[+c.dataset.o]).forEach(o=>{ if(L.some(x=>x.ref===o.ref)) return;
       const e={id:"i"+Date.now()+nO, ref:o.ref, person:o.person, dir:o.dir, amt:o.amt, cur:o.cur, date:o.date, due:o.due, note:o.note, pays:o.pays.slice()}; if(iouLeft(e)<=0) e.closed=true; L.push(e); nO++; }); if(nO) iouSave(L); }
   [...$$("#stReview input[data-b]")].filter(c=>c.checked).map(c=>P.bills[+c.dataset.b]).forEach(b=>{ const wk=new Date(b.due+"T00:00"), d=weeklyData(wk);
     if(!d.bills.some(x=>x.name===b.name && x.due===b.due)){ d.bills.push({name:b.name, amt:b.amt, due:b.due, paid:b.paid, cur:b.cur, base:main, rate:b.cur===main?1:+fxRate(b.cur,main).toPrecision(6)}); localStorage.setItem(weekKey(wk), JSON.stringify(d)); nB++; } });
+  { const SB=getJSON("stmt_bal_v1",{}); (P.accounts||[]).forEach(a=>{ if(a.asof && (!SB[a.name] || SB[a.name].date<=a.asof)) SB[a.name]={bal:a.bal, date:a.asof}; }); localStorage.setItem("stmt_bal_v1", JSON.stringify(SB)); }
   { const L=accList(); [...$$("#stReview input[data-a]")].filter(c=>c.checked).map(c=>P.accounts[+c.dataset.a]).forEach(a=>{ const ex=L.find(x=>x.name.toLowerCase()===a.name.toLowerCase()); if(ex){ ex.bal=a.bal; ex.cur=a.cur; ex.at=a.asof||ymd(new Date()); } else L.push({id:"a"+Date.now()+nA, name:a.name, cur:a.cur, bal:a.bal, at:a.asof||ymd(new Date())}); nA++; }); if(nA) accSave(L); }
-  stSave(S); partnerDedupe(new Set(keep.map(x=>x._id))); const nT=stLinkTransfers(); const nR = add ? stReplaceTyped(new Set(keep.map(x=>x._id))) : 0; const nM = add ? stSalarySync() : 0; stPending=null; showSave(`${nR?`${nR} spends you typed matched the statement (doubles removed) · `:""}${nT?`${nT} transfers between your accounts left out · `:""}${nL?`${nL} loans and EMIs added to the Loans tracker · `:""}Saved ${nS} transactions${add?`, ${nD} spends${nI?`, ${nI} income`:""}`:""}${nB?`, ${nB} bills`:""}${nA?`, ${nA} balance${nA>1?"s":""}`:""}${nO?`, ${nO} added to Lend & Owe`:""}${nM?", salary set as monthly income":""}`); render(); showSub("money","stm");
+  stSave(S); partnerDedupe(new Set(keep.map(x=>x._id))); const nT=stLinkTransfers(); const nR = add ? stReplaceTyped(new Set(keep.map(x=>x._id))) : 0; const nM = add ? stSalarySync() : 0; stPending=null; showSave(`${nR?`${nR} spends you typed matched the statement (doubles removed) · `:""}${nT?`${nT} transfers between your accounts left out · `:""}${nL?`${nL} loans and EMIs added to the Loans tracker · `:""}${nN?`${nN} interest and fee lines added to Interest · `:""}Saved ${nS} transactions${add?`, ${nD} spends${nI?`, ${nI} income`:""}`:""}${nB?`, ${nB} bills`:""}${nA?`, ${nA} balance${nA>1?"s":""}`:""}${nO?`, ${nO} added to Lend & Owe`:""}${nM?", salary set as monthly income":""}`); render(); showSub("money","stm");
 }
 /* salary from statements -> each month's income (only if you didn't type one yourself) + usual payday */
 function stSalarySync(){
@@ -4851,7 +4954,7 @@ function stHTML(){
       <div class="row"><input id="stOwner" value="${escapeHtml(localStorage.getItem("owner_name")||"")}" placeholder="Your full name, as banks write it" autocomplete="off"><button class="btn" onclick="stOwnerSave()">Save</button></div>
       <p class="hint">Files are read on this phone. Indian bank PDFs are often locked with a password, usually your customer ID or date of birth.</p></div>
     ${claudeCardHTML()}
-    ${P&&(P.tx.length||(P.bills||[]).length||(P.accounts||[]).length||(P.ious||[]).length||P.loans)?`<div class="card" id="stReview" style="padding:16px;margin-top:12px"><div class="pt-s">Check before saving: ${P.tx.length} transactions${(P.bills||[]).length?`, ${P.bills.length} bills`:""}${(P.accounts||[]).length?`, ${P.accounts.length} balance${P.accounts.length>1?"s":""}`:""}${(P.ious||[]).length?`, ${P.ious.length} lend & owe`:""}</div>
+    ${P&&(P.tx.length||(P.bills||[]).length||(P.accounts||[]).length||(P.ious||[]).length||P.loans||(P.interest||[]).length)?`<div class="card" id="stReview" style="padding:16px;margin-top:12px"><div class="pt-s">Check before saving: ${P.tx.length} transactions${(P.bills||[]).length?`, ${P.bills.length} bills`:""}${(P.accounts||[]).length?`, ${P.accounts.length} balance${P.accounts.length>1?"s":""}`:""}${(P.ious||[]).length?`, ${P.ious.length} lend & owe`:""}</div>
       ${prov&&P.tx.some(x=>x.dir==="out"&&x.cat==="other")?`<button class="btn" onclick="stAiSort()">${ic("sparkles","s")}Sort the unknown ones with AI</button>`:""}
       <div style="margin-top:10px;max-height:60vh;overflow:auto">${P.tx.map((x,i)=>`<div class="st-row"><input type="checkbox" data-i="${i}" checked aria-label="Keep this transaction"><div class="d">${escapeHtml(x.desc)}<small>${x.date}</small></div><div class="a ${x.dir==="in"?"in":""}">${x.dir==="in"?"+":"−"}${escapeHtml(fmtIn(x.amt,x.cur))}</div><select onchange="stSetCat(${i},this.value)" aria-label="Category">${opts(x)}</select></div>`).join("")}</div>
       ${(P.bills||[]).length?`<div class="pt-s" style="margin-top:14px">Bills</div>${P.bills.map((b,i)=>`<div class="st-row"><input type="checkbox" data-b="${i}" checked aria-label="Add this bill"><div class="d">${escapeHtml(b.name)}<small>due ${b.due}${b.paid?" · paid":""}</small></div><div class="a">${escapeHtml(fmtIn(b.amt,b.cur))}</div></div>`).join("")}`:""}
@@ -4916,12 +5019,14 @@ function renderMoney(){
     {k:"ind", label:"India", icon:"send", html:indHTML()},
     {k:"stm", label:"Statements", icon:"sheet", html:stHTML()},
     {k:"rep", label:"Salary & reports", icon:"receipt", html:repHTML()},
+    {k:"int", label:"Interest", icon:"trending", html:intPaidHTML()},
     {k:"loans", label:"Loans & bills", icon:"clipboard", html:loans+ptkFromHTML()+sec("rem","Bill reminders",rem())}] : [
     {k:"acc", label:"Accounts", icon:"wallet", html:accHTML()},
     {k:"ind", label:"India", icon:"send", html:indHTML()},
     {k:"stm", label:"Statements", icon:"sheet", html:stHTML()},
     {k:"loans", label:"Loans", icon:"clipboard", html:loans+ptkFromHTML()},
     {k:"rep", label:"Reports", icon:"receipt", html:repHTML()},
+    {k:"int", label:"Interest", icon:"trending", html:intPaidHTML()},
     {k:"iou", label:"Lend & Owe", icon:"banknote", html:iouHTML()},
     {k:"rem", label:"Reminders", icon:"alert", html:rem()}];
   view(`${pageHead("Accounts, India transfers and reports","Money")}<div class="mt">${ptabs("money",tabs)}</div>`); ptkMount(); setTimeout(()=>ptScrollOn(document.getElementById("pt-money")),0);
