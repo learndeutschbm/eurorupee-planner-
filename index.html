@@ -1237,6 +1237,12 @@ html:not(.ind) .seg button.on{background:var(--sel)}
 [data-theme="dark"] .toast{color:var(--text)}
 .toast.on{opacity:1;translate:-50% 0;transition:opacity var(--m-pop-in) ease-out,translate var(--m-pop-in) var(--m-in)}
 .toast .ico{color:var(--lime)}
+.toast.act{pointer-events:auto;border-radius:18px}.toast .toast-act{flex:none;margin-left:4px;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:transparent;color:inherit;font:600 var(--fs-caption) var(--font);cursor:pointer}
+#ptkPayModal .pp-o{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;margin:0 0 8px;border-radius:14px;border:1px solid var(--line);background:var(--surface2);cursor:pointer}
+#ptkPayModal .pp-o:has(input:checked){border-color:var(--pop);box-shadow:inset 0 0 0 1px var(--pop)}#ptkPayModal .pp-o input,[data-theme] #ptkPayModal .pp-o input,#ptkPayModal .pp-k input,[data-theme] #ptkPayModal .pp-k input{appearance:auto;-webkit-appearance:auto;margin:3px 0 0;padding:0!important;width:18px!important;height:18px!important;min-height:0!important;border:0!important;border-radius:50%!important;background:none!important;box-shadow:none!important;accent-color:var(--pop);flex:none}
+[data-theme] #ptkPayModal .pp-k input{border-radius:4px!important;margin:0}
+#ptkPayModal .pp-o span{display:flex;flex-direction:column;gap:2px;min-width:0}#ptkPayModal .pp-o b{font:600 var(--fs-body) var(--font);color:var(--text)}#ptkPayModal .pp-o small{font:400 var(--fs-caption)/1.4 var(--font);color:var(--muted)}
+#ptkPayModal .pp-k{display:flex;align-items:center;gap:10px;margin:6px 2px 0;font:500 var(--fs-label) var(--font);color:var(--text)}#ptkPayModal .pp-k input{accent-color:var(--pop);width:18px;height:18px}
 .toast.ms{bottom:calc(84px + env(safe-area-inset-bottom));padding:13px 22px}
 .cp{position:fixed;top:-12px;pointer-events:none;z-index:400;animation:fall linear forwards}
 @keyframes fall{0%{transform:translate(0,-100px) rotate(0);opacity:1}50%{transform:translate(48px,45vh) rotate(270deg)}100%{transform:translate(0,105vh) rotate(540deg);opacity:.8}}
@@ -2995,6 +3001,13 @@ html body #view .hb[onclick*="openPayday"],html[data-theme] body #view .hb[oncli
     </div>
   </div>
 </div>
+<div class="modal" id="ptkPayModal">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ppTitle">
+    <h3><span class="ti"><svg class="ico" aria-hidden="true"><use href="#i-wallet"/></svg></span><span id="ppTitle">Paid from which account?</span></h3>
+    <div id="ppBody"></div>
+    <div class="acts"><button class="btn ghost" type="button" onclick="ptkAskSkip()">Not now</button><button class="btn lime" type="button" id="ppGo" onclick="ptkAskGo()">Mark paid</button></div>
+  </div>
+</div>
 <div class="modal" id="howModal">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="howTitle">
     <div class="how-top"><h3 id="howTitle" style="margin:0"><span class="ti"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg></span>How to use</h3><span class="how-n" id="howN"></span></div>
@@ -3072,7 +3085,7 @@ html body #view .hb[onclick*="openPayday"],html[data-theme] body #view .hb[oncli
       <button class="li" style="width:100%;text-align:left" onclick="replayTour()"><span class="it a"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg></span><span class="gw"><span class="nm" style="display:block">Replay tour</span><span class="mt2" style="display:block">A quick walk through the app</span></span><svg class="ico s" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
       <button class="li" style="width:100%;text-align:left" onclick="openClear()"><span class="it c"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg></span><span class="gw"><span class="nm" style="display:block">Clear all data</span><span class="mt2" style="display:block">Start fresh. This can't be undone</span></span><svg class="ico s" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
     </div>
-    <div class="row" style="margin-top:10px;align-items:center"><p class="hint" id="appVer" style="margin:0 2px;flex:1">App version 55</p><button class="btn ghost" type="button" onclick="upManual()">Check for updates</button></div>
+    <div class="row" style="margin-top:10px;align-items:center"><p class="hint" id="appVer" style="margin:0 2px;flex:1">App version 56</p><button class="btn ghost" type="button" onclick="upManual()">Check for updates</button></div>
     <button class="btn" type="button" style="width:100%;margin-top:8px" onclick="shareApp()"><svg class="ico s" aria-hidden="true"><use href="#i-gift"/></svg>Share this app with someone</button>
     <p class="hint" style="margin:6px 2px 0">Only the link is shared. Your data stays on this phone.</p>
     <div class="acts"><button class="btn ghost" onclick="closeModal('dataModal')">Close</button></div>
@@ -3548,19 +3561,37 @@ function ptkCardFor(name){ const n=String(name||"").toLowerCase();
 function ptkSrcDefault(d){ if(d.cat==="sbi"){ const w=String(d.name||"").toLowerCase().split(/\s+/)[0]||""; const s=w.length>=3 ? accList().find(a=>a.cur==="INR" && a.name.toLowerCase().split(/\s+/).includes(w)) : null; return s?s.id:"none"; }
   if(d.cat==="loan" && ptkCardFor(d.name)) return "card"; return payFromDefault("INR")||"none"; }
 function ptkSrc(d){ const m=ptkFrom(); return m[d.id]!==undefined ? m[d.id] : ptkSrcDefault(d); }
-function ptkPaidHook(o){ try{ const B=ptkBooks();
-    if(o.on){ const src=ptkSrc(o);
-      const A=accList(), ac=A.find(a=>a.id===src); if(ac && !ac.at){ ac.at=ymd(new Date()); accSave(A); }
-      if(ac && o.amount>0 && o.paidOn && o.paidOn < ac.at){ showSave(`Marked paid. ${ac.name} isn't changed: its balance from ${foDay(ac.at)} already includes payments before that day`); return; }
-      if(src && src!=="none" && src!=="card" && o.amount>0 && ac){ const bk=accBook(src, o.amount, "INR", -1);
-        if(bk){ B[o.key]=Object.assign({amt:o.amount, cur:"INR"}, bk); localStorage.setItem("ptk_book_v1", JSON.stringify(B)); showSave(`${inrTxt(o.amount)} taken from ${accName(src)}`); return; } }
-      showSave(src==="card" ? "Marked paid. It's part of your card bill, so nothing is taken here" : "Marked paid"); }
-    else { const b=B[o.key]; if(b){ accUnbook(b, -1); delete B[o.key]; localStorage.setItem("ptk_book_v1", JSON.stringify(B)); showSave(`${inrTxt(b.amt)} put back in ${accName(b.acc)||"your account"}`); } }
+function ptkPaidHook(o){ try{
+    if(o.on){ if(ptkFrom()[o.id]===undefined && o.amount>0){ ptkAsk(o, false); return; } ptkBookNow(o, ptkSrc(o)); }
+    else { const B=ptkBooks(), b=B[o.key]; if(b){ accUnbook(b, -1); delete B[o.key]; localStorage.setItem("ptk_book_v1", JSON.stringify(B)); showSave(`${inrTxt(b.amt)} put back in ${accName(b.acc)||"your account"}`); } }
   }catch(e){} }
+/* take a ticked payment from the chosen account (or nothing for a card bill or an account not in this app) */
+function ptkBookNow(o, src){ const B=ptkBooks(), A=accList(), ac=A.find(a=>a.id===src), ch=()=>ptkAsk(o, true);
+  if(B[o.key]){ accUnbook(B[o.key], -1); delete B[o.key]; localStorage.setItem("ptk_book_v1", JSON.stringify(B)); }
+  if(ac && !ac.at){ ac.at=ymd(new Date()); accSave(A); }
+  if(ac && o.amount>0 && o.paidOn && o.paidOn < ac.at){ showSaveAct(`Marked paid. ${ac.name} isn't changed: its balance from ${foDay(ac.at)} already includes this`, "Change", ch); return; }
+  if(src && src!=="none" && src!=="card" && o.amount>0 && ac){ const bk=accBook(src, o.amount, "INR", -1);
+    if(bk){ B[o.key]=Object.assign({amt:o.amount, cur:"INR"}, bk); localStorage.setItem("ptk_book_v1", JSON.stringify(B)); showSaveAct(`${inrTxt(o.amount)} taken from ${accName(src)}`, "Change", ch); return; } }
+  showSaveAct(src==="card" ? "Marked paid. It's on your card bill, so nothing is taken now" : "Marked paid. Nothing taken: it was paid from an account not in this app", "Change", ch); }
+let _ppO=null, _ppChange=false;
+function ptkAsk(o, change){ _ppO=o; _ppChange=!!change; const A=accList().slice().sort((a,b)=>(a.cur==="INR"?0:1)-(b.cur==="INR"?0:1)), saved=ptkFrom()[o.id];
+  const def = saved!==undefined && saved!==null ? saved : (payFromDefault("INR")||"none"), card=ptkCardFor(o.name);
+  const opt=(v,l,s)=>`<label class="pp-o"><input type="radio" name="ppSrc" value="${v}" ${v===def?"checked":""} onchange="ptkAskLabel()"><span><b>${l}</b><small>${s}</small></span></label>`;
+  $("#ppBody").innerHTML=`<p class="hint" style="margin:0 0 10px"><b style="color:var(--text)">${escapeHtml(o.name)}</b>, ${inrTxt(o.amount)}</p>
+    ${A.map(a=>opt(a.id, escapeHtml(a.name), `${fmtIn(a.bal,a.cur)} now${a.cur!=="INR"?`, ${inrTxt(o.amount)} is about ${fmtIn(o.amount*fxRate("INR",a.cur),a.cur)}`:""}`)).join("")}
+    ${opt("card", "Credit card", card?`On your ${escapeHtml(card.name)} bill. You pay the bill in Bill reminders, from your account`:"On a card bill you pay later in Bill reminders")}
+    ${opt("none", "Another account", "Not in this app. Nothing changes here")}
+    <label class="pp-k"><input type="checkbox" id="ppKeep" checked> Use this every time for ${escapeHtml(o.name)}</label>`;
+  $("#ppTitle").textContent = change ? "Change where it was paid from" : "Paid from which account?"; ptkAskLabel(); openModal("ptkPayModal"); }
+function ptkAskSel(){ const r=document.querySelector('#ppBody input[name="ppSrc"]:checked'); return r?r.value:"none"; }
+function ptkAskLabel(){ const v=ptkAskSel(), o=_ppO, b=$("#ppGo"); if(!b||!o) return; const ac=accById(v); b.textContent = ac ? `Take ${inrTxt(o.amount)} from ${ac.name}` : "Mark paid"; }
+function ptkAskGo(){ const o=_ppO; if(!o) return; const v=ptkAskSel(); if($("#ppKeep") && $("#ppKeep").checked){ const m=ptkFrom(); m[o.id]=v; localStorage.setItem("ptk_from_v1", JSON.stringify(m)); }
+  closeModal("ptkPayModal"); _ppO=null; ptkBookNow(o, v); render(); }
+function ptkAskSkip(){ const o=_ppO; closeModal("ptkPayModal"); _ppO=null; if(o && !_ppChange) showSave("Marked paid. Nothing taken from your accounts"); }
 function ptkFromHTML(){ let K=null; try{ ptkDues("2000-01-01","2000-01-01"); K=_ptk; }catch(e){} if(!K||!K.DEFS||!K.DEFS.length) return "";
   const ins=accList().filter(a=>a.cur==="INR");
   return `<div class="card" style="padding:16px;margin-top:12px"><div class="pt-s">Where these payments come from</div>
-    <p class="hint" style="margin:2px 0 6px">When you tick a payment in the list above, it is taken from this account. Untick it to put the money back. EMIs on a card are paid with the card bill in Bill reminders, so they are not taken twice. Other account means one that isn't in this app, like a bank account you don't track here.</p>
+    <p class="hint" style="margin:2px 0 6px">When you tick a payment in the list above, the app asks once where it was paid from and then uses that account. Change it here any time. Untick a payment to put the money back. Credit card means it's on a card bill you pay in Bill reminders, so it isn't taken twice. Other account means one that isn't in this app.</p>
     ${K.DEFS.map(d=>{ const v=ptkSrc(d); return `<label class="pf-r"><span>${escapeHtml(d.name)}</span><select aria-label="${escapeAttr(d.name)} is paid from" onchange="ptkFromSet('${d.id}',this.value)">${ins.map(a=>`<option value="${a.id}" ${v===a.id?"selected":""}>${escapeHtml(a.name)}</option>`).join("")}<option value="card" ${v==="card"?"selected":""}>Card bill</option><option value="none" ${v==="none"?"selected":""}>Other account</option></select></label>`; }).join("")}</div>`; }
 function ptkFromSet(id, v){ const m=ptkFrom(); m[id]=v; localStorage.setItem("ptk_from_v1", JSON.stringify(m)); showSave("Saved"); }
 
@@ -3923,7 +3954,7 @@ function srRun(picked){ const q=$("#srQ").value.trim(), box=$("#srBody"), sug=$(
     ${latest.map(r=>`<button type="button" class="dt-row" onclick="closeModal('srModal');dtEdit('${r.d}',${r.j})"><span class="dt-n">${escapeHtml(String(r.n).slice(0,40))}<small>${new Date(r.d+"T00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}, ${escapeHtml(catOf(r.c).n)}${r.accN?", "+escapeHtml(r.accN):""}</small></span><b>${fmtIn(r.a||r.v, r.cur||getCurrency().code)}</b></button>`).join("")}
     <p class="hint" style="margin-top:10px">Tap a spend to change it.</p>`;
   srBar(M.length-1); }
-const APP_VER="55";   /* keep the same number as sw.js (fp-v55) */
+const APP_VER="56";   /* keep the same number as sw.js (fp-v56) */
 /* ===== updates: the app checks for a newer version when it opens or comes back, and offers to load it ===== */
 let _upAt=0, _upShown=false;
 async function upLatest(){ try{ const r=await fetch("sw.js?check="+Date.now(), {cache:"no-store"}); const m=(await r.text()).match(/fp-v(\d+)/); return m?+m[1]:0; }catch(e){ return 0; } }
@@ -5538,6 +5569,10 @@ const sum = (arr, f) => (Array.isArray(arr)?arr:[]).reduce((s,x)=>s+Number(f(x)|
 
 /* toast: saved */
 let saveTimer=null;
+/* a message with one button, for example Change after a payment was taken */
+function showSaveAct(msg, label, fn){ const t=$("#saveToast"); t.innerHTML=ic("check-circle","s")+`<span>${escapeHtml(msg)}</span><button type="button" class="toast-act">${escapeHtml(label)}</button>`;
+  t.querySelector(".toast-act").onclick=e=>{ e.stopPropagation(); t.classList.remove("on","act"); try{ fn(); }catch(err){} };
+  t.classList.add("on","act"); clearTimeout(saveTimer); saveTimer=setTimeout(()=>t.classList.remove("on","act"), 6000); }
 function showSave(msg){
   const t=$("#saveToast");
   t.innerHTML = ic("check-circle","s") + (msg||"Saved");
