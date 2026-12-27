@@ -2801,8 +2801,8 @@ html .logo.has-photo,html[data-theme="dark"] .logo.has-photo,[data-theme="dark"]
 [data-theme="dark"] .bm-logo{color:#F3F0F7}
 .brand .by .bm-logo{width:2.06em;height:1.1em;margin-left:2px}
 #appLogo.logo:not(.has-photo){display:none!important}
-.brand .bm-mark{width:64px;height:34px;flex:none;display:block;margin-right:2px}
-@media(max-width:860px){.brand .bm-mark{width:58px;height:31px}}
+.brand .bm-mark{width:49px;height:26px;flex:none;display:block;margin-right:2px}
+@media(max-width:860px){.brand .bm-mark{width:43px;height:23px}}
 .mi-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 2px 0;padding:10px 10px 6px;border-top:1px solid var(--g-line);font:400 var(--fs-caption) var(--font);color:var(--muted)}
 .mi-foot .mi-by{display:inline-flex;align-items:center;gap:6px}
 .mi-foot .bm-logo{width:37.5px;height:20px;vertical-align:middle}
@@ -3109,7 +3109,7 @@ html body #view .hb[onclick*="openPayday"],html[data-theme] body #view .hb[oncli
       <button class="li" style="width:100%;text-align:left" onclick="openClear()"><span class="it c"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg></span><span class="gw"><span class="nm" style="display:block">Clear all data</span><span class="mt2" style="display:block">Start fresh. This can't be undone</span></span><svg class="ico s" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
     </div>
     <div class="about-bm"><svg class="bm-logo" role="img" aria-label="B and M"><use href="#i-bm"/></svg><span><b>EuroRupee Planner</b><small>Made by B and M</small></span></div>
-    <div class="row" style="margin-top:10px;align-items:center"><p class="hint" id="appVer" style="margin:0 2px;flex:1">App version 61</p><button class="btn ghost" type="button" onclick="upManual()">Check for updates</button></div>
+    <div class="row" style="margin-top:10px;align-items:center"><p class="hint" id="appVer" style="margin:0 2px;flex:1">App version 62</p><button class="btn ghost" type="button" onclick="upManual()">Check for updates</button></div>
     <button class="btn" type="button" style="width:100%;margin-top:8px" onclick="shareApp()"><svg class="ico s" aria-hidden="true"><use href="#i-gift"/></svg>Share this app with someone</button>
     <p class="hint" style="margin:6px 2px 0">Only the link is shared. Your data stays on this phone.</p>
     <div class="acts"><button class="btn ghost" onclick="closeModal('dataModal')">Close</button></div>
@@ -4200,7 +4200,7 @@ function srRun(picked){ const q=$("#srQ").value.trim(), box=$("#srBody"), sug=$(
     ${latest.map(r=>`<button type="button" class="dt-row" onclick="closeModal('srModal');dtEdit('${r.d}',${r.j})"><span class="dt-n">${escapeHtml(String(r.n).slice(0,40))}<small>${new Date(r.d+"T00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}, ${escapeHtml(catOf(r.c).n)}${r.accN?", "+escapeHtml(r.accN):""}</small></span><b>${fmtIn(r.a||r.v, r.cur||getCurrency().code)}</b></button>`).join("")}
     <p class="hint" style="margin-top:10px">Tap a spend to change it.</p>`;
   srBar(M.length-1); }
-const APP_VER="61";   /* keep the same number as sw.js (fp-v56) */
+const APP_VER="62";   /* keep the same number as sw.js (fp-v56) */
 /* ===== updates: the app checks for a newer version when it opens or comes back, and offers to load it ===== */
 let _upAt=0, _upShown=false;
 async function upLatest(){ try{ const r=await fetch("sw.js?check="+Date.now(), {cache:"no-store"}); const m=(await r.text()).match(/fp-v(\d+)/); return m?+m[1]:0; }catch(e){ return 0; } }
