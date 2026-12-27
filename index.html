@@ -2797,7 +2797,7 @@ html .logo.has-photo,html[data-theme="dark"] .logo.has-photo,[data-theme="dark"]
 #pt-money input[type=checkbox]{width:20px!important;height:20px!important;min-height:0!important;flex:none;margin:0;padding:0;-webkit-appearance:checkbox;appearance:auto;accent-color:var(--text2);box-shadow:none;border:0}
 .rrow{display:grid;grid-template-columns:1fr auto auto;gap:12px;padding:8px 0;border-top:1px solid var(--line);font:500 var(--fs-label) var(--font)}
 .rrow.r4{grid-template-columns:1fr auto auto auto;gap:10px}.rrow.r4 b{min-width:60px}.rrow.hd{border-top:0;padding-top:2px;color:var(--muted)}.rrow.hd b{font-weight:500}
-.rrow .rl{display:flex;flex-direction:column;gap:6px;min-width:0}.rrow .rl em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rrow b.pc{min-width:40px;color:var(--muted);font-weight:500}.rrow b.neg{color:var(--coral-ink)}.rrow b.pos{color:var(--pos)}.rrow.r2{grid-template-columns:minmax(0,1fr) auto}.rrow.r2 .rl em{white-space:normal;overflow:visible}.cc-blk{margin-top:6px}.cc-h em{font-weight:600}.cc-l{margin:4px 0 0}.cc-l b{font-weight:600;color:var(--text)}.cc-emi .rrow{border-top:0;padding:5px 0 5px 12px}.cc-emi .rrow b{min-width:0;font-weight:500}.int-jump{margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rrow .rl{display:flex;flex-direction:column;gap:6px;min-width:0}.rrow .rl em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rrow b.pc{min-width:40px;color:var(--muted);font-weight:500}.rrow b.neg{color:var(--coral-ink)}.rrow b.pos{color:var(--pos)}.rrow.r2{grid-template-columns:minmax(0,1fr) auto}.rrow.r2 .rl em{white-space:normal;overflow:visible}.dp-sw{display:flex!important;justify-content:space-between;align-items:center;gap:12px;margin:0 0 8px}.dp-sw input,[data-theme] .dp-sw input{appearance:auto;-webkit-appearance:auto;width:20px!important;height:20px!important;min-height:0!important;margin:0;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;accent-color:var(--pop);flex:none}#duePop .dp-off{display:flex;align-items:center;gap:10px;margin:14px 0 0;color:var(--text2);font:400 var(--fs-label) var(--font);cursor:pointer}#duePop .dp-off input,[data-theme] #duePop .dp-off input{appearance:auto;-webkit-appearance:auto;width:18px!important;height:18px!important;min-height:0!important;margin:0;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;accent-color:var(--pop);flex:none}.cc-up>.cc-l:first-child{color:var(--text);font-weight:600}.up-r.late small,.up-r.late b{color:var(--coral-ink)}.up-r.paid em,.up-r.paid b{color:var(--text2);font-weight:400}.cc-blk{margin-top:6px}.cc-h em{font-weight:600}.cc-l{margin:4px 0 0}.cc-l b{font-weight:600;color:var(--text)}.cc-emi .rrow{border-top:0;padding:5px 0 5px 12px}.cc-emi .rrow b{min-width:0;font-weight:500}.int-jump{margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 html body .qa-chips .chip.on{background:var(--sel)!important;color:var(--on-sel)!important;border-color:transparent!important}
 .rbar{display:block;height:4px;border-radius:2px;background:var(--line);overflow:hidden}.rbar i{display:block;height:100%;border-radius:2px;background:var(--accent)}.rep-hint{margin:8px 0 0}.rrow b{font-family:var(--font-num,var(--font));text-align:right;min-width:78px}
 #remBanner:not([hidden]){display:flex}.ft-row{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid rgba(127,127,127,.18);font:500 var(--fs-label) var(--font)}
@@ -3009,6 +3009,13 @@ html body #view .hb[onclick*="openPayday"],html[data-theme] body #view .hb[oncli
     <div class="acts"><button class="btn ghost" type="button" onclick="ptkAskSkip()">Not now</button><button class="btn lime" type="button" id="ppGo" onclick="ptkAskGo()">Mark paid</button></div>
   </div>
 </div>
+<div class="modal" id="duePop">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dpTitle">
+    <h3><span class="ti"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg></span><span id="dpTitle">Due soon</span></h3>
+    <div id="dpBody"></div>
+    <div class="acts"><button class="btn ghost" type="button" onclick="closeModal('duePop')">Close</button><button class="btn lime" type="button" onclick="duePopGo()">Open bills</button></div>
+  </div>
+</div>
 <div class="modal" id="howModal">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="howTitle">
     <div class="how-top"><h3 id="howTitle" style="margin:0"><span class="ti"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg></span>How to use</h3><span class="how-n" id="howN"></span></div>
@@ -3086,7 +3093,7 @@ html body #view .hb[onclick*="openPayday"],html[data-theme] body #view .hb[oncli
       <button class="li" style="width:100%;text-align:left" onclick="replayTour()"><span class="it a"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg></span><span class="gw"><span class="nm" style="display:block">Replay tour</span><span class="mt2" style="display:block">A quick walk through the app</span></span><svg class="ico s" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
       <button class="li" style="width:100%;text-align:left" onclick="openClear()"><span class="it c"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg></span><span class="gw"><span class="nm" style="display:block">Clear all data</span><span class="mt2" style="display:block">Start fresh. This can't be undone</span></span><svg class="ico s" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
     </div>
-    <div class="row" style="margin-top:10px;align-items:center"><p class="hint" id="appVer" style="margin:0 2px;flex:1">App version 58</p><button class="btn ghost" type="button" onclick="upManual()">Check for updates</button></div>
+    <div class="row" style="margin-top:10px;align-items:center"><p class="hint" id="appVer" style="margin:0 2px;flex:1">App version 59</p><button class="btn ghost" type="button" onclick="upManual()">Check for updates</button></div>
     <button class="btn" type="button" style="width:100%;margin-top:8px" onclick="shareApp()"><svg class="ico s" aria-hidden="true"><use href="#i-gift"/></svg>Share this app with someone</button>
     <p class="hint" style="margin:6px 2px 0">Only the link is shared. Your data stays on this phone.</p>
     <div class="acts"><button class="btn ghost" onclick="closeModal('dataModal')">Close</button></div>
@@ -3956,6 +3963,71 @@ function intLoan(){ const {sbi}=loanSchedules(); if(!sbi||!(sbi.bal>0)||!(sbi.ra
   return {name:sbi.name, rate:sbi.rate, bal:sbi.bal, emi:sbi.emi||0, monthly:mi, principal:Math.max(0,(sbi.emi||0)-mi), next12:y, asOf:st.sbi&&st.sbi.date, ticks:ticks.map(([k,v])=>v.paidOn||k.slice(4))}; }
 function ccOpen(){ switchToTab("money"); showSub("money","int"); setTimeout(()=>{ const el=document.getElementById("intCards"); if(el) el.scrollIntoView({behavior:"smooth", block:"start"}); }, 80); }
 function intPerSet(k){ intPer=k; try{ localStorage.setItem("int_per",k); }catch(e){} render(); showSub("money","int"); }
+/* ===== what's due: card bills and other bills, with their dates. A card bill can be in two places (the monthly
+   reminder and the bill added in Week, which has the exact amount); they are joined by the card's last 4 digits ===== */
+function dueDigits(s){ return (String(s||"").match(/\d{4}(?!.*\d{4})/)||[])[0]||""; }
+function dueSame(a, b){ const x=dueDigits(a), y=dueDigits(b); return x&&y ? x===y : String(a).toLowerCase()===String(b).toLowerCase(); }
+function dueBills(back, ahead){ const now=new Date(); now.setHours(0,0,0,0); const T=ymd(now), lo=ymd(addDays(now,-back)), hi=ymd(addDays(now,ahead));
+  const W=[], wlo=ymd(addDays(now,-back-12)), whi=ymd(addDays(now,ahead+12));
+  for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(!/^weekly_\d{4}-\d{2}-\d{2}$/.test(k||"")) continue; const d=getJSON(k,null);
+    ((d&&d.bills)||[]).forEach((x,j)=>{ if(x && x.name && /^\d{4}-\d{2}-\d{2}$/.test(x.due||"") && x.due>=wlo && x.due<=whi) W.push({wk:k, i:j, x}); }); }
+  const used=new Set(), out=[], {loans}=loanSchedules();
+  /* a card bill that isn't out yet: the EMIs on that card due around then give an idea of the amount */
+  const emiFor=(b,due)=>b.type!=="card"?0:sum(loans.filter(l=>{ const c=ptkCardFor(l.name); return c && c.id===b.id; }), l=>{ const p=l.pays.find(p=>Math.abs((new Date(p.date+"T00:00")-due)/864e5)<=12); return p?+p.amt:0; });
+  billList().forEach(b=>{ for(let m=-2;m<=2;m++){ const due=billDueIn(b, new Date(now.getFullYear(), now.getMonth()+m, 1)), mk=billMk(due), pr=(b.paid||{})[mk];
+      const w=W.find(v=>!used.has(v.wk+"|"+v.i) && dueSame(v.x.name, b.name) && Math.abs((new Date(v.x.due+"T00:00")-due)/864e5)<=8); if(w) used.add(w.wk+"|"+w.i);
+      const date=w?w.x.due:ymd(due), paid=!!pr || !!(w&&w.x.paid);
+      if(date<lo || date>hi) continue; if(date<T && paid) continue;
+      if(date<T && !w && !(b.since && mk>=b.since)) continue;
+      const amt=w&&+w.x.amt>0 ? +w.x.amt : (+b.amt>0 ? +b.amt : 0);
+      out.push({name:b.name, card:b.type==="card", date, d:billDays(new Date(date+"T00:00")), amt, est:amt?0:emiFor(b,due), cur:(w&&w.x.cur)||b.cur||"INR", paid, paidOn:(pr&&pr.date)||(w&&w.x.payRec&&w.x.payRec.date)||"", m:b.id, mk, w:w?[w.wk,w.i]:null, key:dueDigits(b.name)?"#"+dueDigits(b.name):b.name.toLowerCase()}); } });
+  W.forEach(v=>{ if(used.has(v.wk+"|"+v.i)) return; const x=v.x; if(x.due<lo || x.due>hi || (x.due<T && x.paid)) return;
+    out.push({name:x.name, card:CC_RX.test(x.name), date:x.due, d:billDays(new Date(x.due+"T00:00")), amt:+x.amt||0, est:0, cur:x.cur||getCurrency().code, paid:!!x.paid, paidOn:(x.payRec&&x.payRec.date)||"", m:null, mk:null, w:[v.wk,v.i], key:dueDigits(x.name)?"#"+dueDigits(x.name):x.name.toLowerCase()}); });
+  return out.sort((a,b)=>a.date.localeCompare(b.date) || a.name.localeCompare(b.name)); }
+function dueWhen(x){ const wd=new Date(x.date+"T00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+  if(x.paid) return `${wd}, paid${x.paidOn?` on ${new Date(x.paidOn+"T00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"})}`:""}`;
+  return `${wd}, ${x.d<0?`${-x.d} day${x.d===-1?"":"s"} late`:x.d===0?"today":x.d===1?"tomorrow":`in ${x.d} days`}`; }
+function dueAmt(x){ return x.amt>0 ? fmtIn(x.amt, x.cur) : x.est>0 ? `about ${inrTxt(Math.round(x.est))}` : x.card ? "not out yet" : "amount varies"; }
+/* the other side of a card bill: the Week bill for a reminder's month, or the reminder's month for a Week bill */
+function billTwin(kind, a, b){
+  if(kind==="m"){ const x=billList().find(v=>v.id===a); if(!x||!b) return null; const [y,m]=String(b).split("-").map(Number), due=billDueIn(x, new Date(y,m-1,1));
+    for(let w=-2; w<=2; w++){ const k=weekKey(addDays(due,w*7)), d=getJSON(k,null); if(!d||!d.bills) continue;
+      const i=d.bills.findIndex(v=>v && v.due && dueSame(v.name, x.name) && Math.abs((new Date(v.due+"T00:00")-due)/864e5)<=8); if(i>=0) return {wk:k, i}; }
+    return null; }
+  const d=getJSON(a,null), v=d&&d.bills&&d.bills[b]; if(!v||!v.due) return null; const due=new Date(v.due+"T00:00");
+  const x=billList().find(r=>dueSame(r.name, v.name)); if(!x) return null;
+  for(let m=-1;m<=1;m++){ const dd=billDueIn(x, new Date(due.getFullYear(), due.getMonth()+m, 1)); if(Math.abs((dd-due)/864e5)<=8) return {id:x.id, mk:billMk(dd)}; }
+  return null; }
+/* keep both sides marked the same. The copy only says "paid": the money moved once, with the side you ticked */
+function billTwinMark(kind, a, b, rec, on){ try{ const t=billTwin(kind,a,b); if(!t) return;
+  if(kind==="m"){ const d=getJSON(t.wk,null); if(!d||!d.bills||!d.bills[t.i]) return; const v=d.bills[t.i];
+    if(on){ if(v.paid) return; v.paid=true; v.payRec={date:(rec&&rec.date)||ymd(new Date()), sync:true}; } else { if(!(v.payRec&&v.payRec.sync)) return; v.paid=false; delete v.payRec; }
+    localStorage.setItem(t.wk, JSON.stringify(d)); }
+  else { const L=billList(), x=L.find(r=>r.id===t.id); if(!x) return; x.paid=x.paid||{};
+    if(on){ if(x.paid[t.mk]) return; x.paid[t.mk]={date:(rec&&rec.date)||ymd(new Date()), sync:true}; } else { if(!(x.paid[t.mk]&&x.paid[t.mk].sync)) return; delete x.paid[t.mk]; }
+    billSave(L); } }catch(e){} }
+/* ===== once a day, when you open the app: what's due in the next 7 days, and anything late ===== */
+function dueSoonList(){ const now=new Date(); now.setHours(0,0,0,0);
+  const B=dueBills(35,7).filter(x=>!x.paid);
+  const L=ptkDues(ymd(addDays(now,-3)), ymd(addDays(now,7))).filter(x=>!ptkCardFor(x.name)).map(x=>({name:x.name, loan:true, date:x.date, d:billDays(new Date(x.date+"T00:00")), amt:+x.amt||0, est:0, cur:"INR", n:x.n, of:x.of}));
+  return B.concat(L).sort((a,b)=>a.date.localeCompare(b.date) || a.name.localeCompare(b.name)); }
+function duePopMaybe(force){ try{
+  if(!force && localStorage.getItem("due_pop_off")==="1") return; const T=ymd(new Date());
+  if(!force && localStorage.getItem("due_pop_day")===T) return; if(localStorage.getItem("fp_onboarding_v1")!=="done") return;
+  const ae=document.activeElement, typing=ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
+  if(document.querySelector(".modal.open, .modal.on") || (!force && typing)){ if(!force) setTimeout(()=>duePopMaybe(false), 4000); return; }
+  const L=dueSoonList(); if(!L.length){ if(force) showSave("Nothing due in the next 7 days"); return; }
+  localStorage.setItem("due_pop_day", T); const tot=sum(L,x=>x.amt*fxRate(x.cur,"INR")), late=L.filter(x=>x.d<0).length;
+  $("#dpBody").innerHTML=`<p class="hint" style="margin:0 0 8px">${L.length} payment${L.length===1?"":"s"} in the next 7 days${late?`, ${late} of them late`:""}.</p>
+    ${L.slice(0,8).map(x=>`<div class="due-li ${x.d<0?"late":x.d<=1?"today":""}"><span>${escapeHtml(x.name)}<small>${escapeHtml(dueWhen(x))}${x.loan&&x.of?`, ${x.n} of ${x.of}`:""}${!x.amt&&x.est?", bill not out yet":""}</small></span><b>${escapeHtml(dueAmt(x))}</b></div>`).join("")}
+    ${L.length>8?`<p class="hint" style="margin:6px 0 0">and ${L.length-8} more</p>`:""}
+    ${tot>0?`<div class="due-li"><span>Total</span><b>${inrTxt(Math.round(tot))} <small style="display:inline">≈ ${eurTxt(tot*fxRate("INR","EUR"))}</small></b></div>`:""}
+    <label class="dp-off"><input type="checkbox" onchange="duePopOff(this.checked)"> Don't show this when I open the app</label>`;
+  openModal("duePop"); }catch(e){} }
+function duePopOff(off){ if(off) localStorage.setItem("due_pop_off","1"); else localStorage.removeItem("due_pop_off"); }
+function duePopGo(){ closeModal("duePop"); switchToTab("money"); showSub("money","loans"); setTimeout(()=>{ const el=document.getElementById("sec-money-rem"); if(el) el.scrollIntoView({behavior:"smooth", block:"start"}); }, 120); }
+setTimeout(()=>duePopMaybe(false), 2500);
+document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") setTimeout(()=>duePopMaybe(false), 800); });
 /* ===== credit cards: each card's interest, GST and fees, the EMIs running on it, its bills and its loans in the tracker ===== */
 const CC_RX=/card|credit|kreditkarte/i, CC_STOP=["card","cards","credit","bank","loan","loans","emi","emis","all","pay","the","and","for"];
 function ccKey(s){ const m=String(s||"").match(/\d{4}(?!.*\d{4})/); return m?"#"+m[0]:String(s||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim(); }
@@ -3982,11 +4054,21 @@ function ccHTML(P, L, label, main){ const today=ymd(new Date()), tM=x=>(+x.amt)*
   const C=ccList(L).map(c=>{ const X=P.filter(mine(c)).filter(x=>x.kind!=="earn"); return {c, X, all:L.filter(mine(c)), tot:sum(X,tM)}; }).sort((a,b)=>b.tot-a.tot || a.c.name.localeCompare(b.c.name));
   if(!C.length) return `<div class="card" style="padding:16px;margin-top:12px" id="intCards"><div class="pt-s">Credit cards</div><p class="hint" style="margin:4px 0 0">No credit cards yet. Load a card statement in Statements, or add a card bill in Loans &amp; bills, and each card shows up here with its interest, EMIs and bills.</p></div>`;
   const all=sum(C,x=>x.tot), sm=(X,k)=>sum(X.filter(x=>x.kind===k),x=>+x.amt);
+  const UPk={}; dueBills(35,45).filter(x=>x.card).forEach(x=>{ (UPk[x.key]=UPk[x.key]||[]).push(x); });
+  const UP=dueBills(35,35).filter(x=>x.card);
+  const nameOf=x=>((C.find(z=>z.c.key===x.key)||{}).c||{}).name||x.name, toPay=UP.filter(x=>!x.paid), known=sum(toPay.filter(x=>x.amt>0),x=>x.amt*fxRate(x.cur,"INR")), est=sum(toPay.filter(x=>!x.amt&&x.est>0),x=>x.est);
+  const upHTML = UP.length ? `<div class="cc-up" id="ccUp"><p class="hint cc-l" style="margin-top:10px">Upcoming bills</p>
+    ${UP.map(x=>`<div class="rrow r2 up-r ${x.paid?"paid":x.d<0?"late":""}"><span class="rl"><em>${escapeHtml(nameOf(x))}</em><small class="hint" style="margin:0">${escapeHtml(dueWhen(x))}${!x.paid&&!x.amt&&x.est?", bill not out yet. EMIs on it":""}</small></span><b>${x.paid&&x.amt>0?fmtIn(x.amt,x.cur):x.paid?"paid":escapeHtml(dueAmt(x))}</b></div>`).join("")}
+    ${toPay.length?`<p class="hint rep-hint">${known>0?`Still to pay on these: ${inrTxt(Math.round(known))}`:"No amounts out yet for these"}${est>0?`, and about ${inrTxt(Math.round(est))} on bills not out yet`:""}. When you open the app in the week before a date, you get a reminder.</p>`:""}</div>` : "";
   return `<div class="card" style="padding:16px;margin-top:12px" id="intCards"><div class="pt-s">Credit cards</div>
-    <div class="dt-head" style="margin:4px 0 2px"><b>${inrTxt(Math.round(all*fxRate(main,"INR")))}</b><span>interest, GST and fees, ${label}, about ${eurTxt(all*fxRate(main,"EUR"))}</span></div>
+    ${upHTML}
+    <div class="dt-head" style="margin:14px 0 2px"><b>${inrTxt(Math.round(all*fxRate(main,"INR")))}</b><span>interest, GST and fees, ${label}, about ${eurTxt(all*fxRate(main,"EUR"))}</span></div>
     ${C.map(({c,X,all:A})=>{ const cu=(X[0]||A[0]||c.bills[0]||{}).cur||"INR", f=v=>fmtIn(+(+v).toFixed(2),cu);
       const un=c.bills.filter(b=>!b.paid).sort((a,b)=>a.due.localeCompare(b.due)), pd=c.bills.filter(b=>b.paid).sort((a,b)=>b.due.localeCompare(a.due));
-      const bill = un.length ? `Next bill <b>${fmtIn(un[0].amt, un[0].cur||main)}</b>, due ${dS(un[0].due)}${un[0].due<today?", not paid yet":""}` : pd.length ? `Last bill ${fmtIn(pd[0].amt, pd[0].cur||main)}, due ${dS(pd[0].due)}, paid` : c.rem ? `Bill reminder on day ${c.rem.day} of each month` : "";
+      const XU=UPk[c.key]||[], first=XU.find(x=>!x.paid||x.d>=0), nu=XU.find(x=>!x.paid);
+      const nxt=x=>`Next bill <b>${escapeHtml(dueAmt(x))}</b>, due ${escapeHtml(dueWhen(x))}${!x.amt&&x.est?". Not out yet; that's the EMIs on it":""}`;
+      const bill = first ? (first.paid ? `Bill due ${escapeHtml(dueWhen(first).replace(", paid"," is paid"))}${nu?`. ${nxt(nu)}`:""}` : nxt(nu))
+        : un.length ? `Next bill <b>${fmtIn(un[0].amt, un[0].cur||main)}</b>, due ${dS(un[0].due)}${un[0].due<today?", not paid yet":""}` : pd.length ? `Last bill ${fmtIn(pd[0].amt, pd[0].cur||main)}, due ${dS(pd[0].due)}, paid` : c.rem ? `Bill reminder on day ${c.rem.day} of each month` : "";
       const plans=ccPlans(A), trk=loans.filter(l=>{ const d=String(l.name).match(/\d{4}/g); if(d) return d.some(n=>c.key==="#"+n); const w=ccWords(l.name); return w.length && c.names.some(nm=>ccWords(nm).some(x=>w.includes(x))); });
       const months={}; X.forEach(x=>{ const k=x.date.slice(0,7); months[k]=(months[k]||0)+(+x.amt); });
       return `<div class="cc-blk">
@@ -4101,7 +4183,7 @@ function srRun(picked){ const q=$("#srQ").value.trim(), box=$("#srBody"), sug=$(
     ${latest.map(r=>`<button type="button" class="dt-row" onclick="closeModal('srModal');dtEdit('${r.d}',${r.j})"><span class="dt-n">${escapeHtml(String(r.n).slice(0,40))}<small>${new Date(r.d+"T00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}, ${escapeHtml(catOf(r.c).n)}${r.accN?", "+escapeHtml(r.accN):""}</small></span><b>${fmtIn(r.a||r.v, r.cur||getCurrency().code)}</b></button>`).join("")}
     <p class="hint" style="margin-top:10px">Tap a spend to change it.</p>`;
   srBar(M.length-1); }
-const APP_VER="58";   /* keep the same number as sw.js (fp-v56) */
+const APP_VER="59";   /* keep the same number as sw.js (fp-v56) */
 /* ===== updates: the app checks for a newer version when it opens or comes back, and offers to load it ===== */
 let _upAt=0, _upShown=false;
 async function upLatest(){ try{ const r=await fetch("sw.js?check="+Date.now(), {cache:"no-store"}); const m=(await r.text()).match(/fp-v(\d+)/); return m?+m[1]:0; }catch(e){ return 0; } }
@@ -4445,7 +4527,9 @@ function billAmtTxt(b){ return b.amt>0 ? fmtIn(Number(b.amt), b.cur||"INR") : "a
 /* alerts: monthly bills + one-off bills in Week → Bills */
 function billAlerts(){
   const out=[];
-  billList().forEach(b=>{ const c=billCurrent(b), d=billDays(c.due); if(d<=3) out.push({kind:"m", id:b.id, name:b.name, card:b.type==="card", d, mk:c.mk, amt:Number(b.amt)||0, cur:b.cur||"INR", amtTxt:billAmtTxt(b), key:b.id+"|"+c.mk}); });
+  billList().forEach(b=>{ const c=billCurrent(b), d=billDays(c.due); if(d>3) return; const tw=billTwin("m", b.id, c.mk), w=tw&&((getJSON(tw.wk,{}).bills||[])[tw.i]); if(w&&w.paid) return;
+    const amt=w&&+w.amt>0?+w.amt:(Number(b.amt)||0), cur=(w&&+w.amt>0&&w.cur)||b.cur||"INR";
+    out.push({kind:"m", id:b.id, name:b.name, card:b.type==="card", d, mk:c.mk, amt, cur, amtTxt:amt>0?fmtIn(amt,cur):billAmtTxt(b), key:b.id+"|"+c.mk}); });
   const now=new Date(); now.setHours(0,0,0,0);
   for(let w=-5; w<=1; w++){ const wd=addDays(now, w*7), k=weekKey(wd), data=getJSON(k,null); if(!data||!data.bills) continue;
     data.bills.forEach((x,i)=>{ if(x.paid||!x.due) return; { const dg=(String(x.name).match(/(\d{4})/)||[])[1]; if(dg && billList().some(b=>(String(b.name).match(/(\d{4})\s*$/)||[])[1]===dg)) return; } const d=billDays(new Date(x.due+"T00:00")); if(d>3||d<-35) return;
@@ -4473,6 +4557,7 @@ function billMarkPaid(kind, a, b, pay){
   }
   if(kind==="m"){ const L=billList(), x=L.find(v=>v.id===a); x.paid=x.paid||{}; x.paid[b]=rec; billSave(L); }
   else { const d=getJSON(a,null); d.bills[b].paid=true; d.bills[b].payRec=rec; localStorage.setItem(a, JSON.stringify(d)); }
+  billTwinMark(kind, a, b, rec, true);
   showSave(`${name} marked paid${rec.acc?" · taken from "+accName(rec.acc):""}`);
   render(); if(currentTab==="money") showSub("money","rem");
 }
@@ -4483,7 +4568,7 @@ function billUndoRec(rec, ref){ if(!rec||typeof rec!=="object") return; accUnboo
 function billUnpayRef(ref){ const [k,a,b]=ref.split("|");
   if(k==="m"){ const L=billList(), x=L.find(v=>v.id===a); if(x&&x.paid){ delete x.paid[b]; billSave(L); } }
   else { const d=getJSON(a,null); if(d&&d.bills&&d.bills[b]){ d.bills[b].paid=false; delete d.bills[b].payRec; localStorage.setItem(a, JSON.stringify(d)); } } }
-function billUndo(id, mk){ const L=billList(), x=L.find(v=>v.id===id); if(!x||!x.paid) return; const rec=x.paid[mk]; delete x.paid[mk]; billSave(L); billUndoRec(rec, "m|"+id+"|"+mk); render(); showSub("money","rem"); }
+function billUndo(id, mk){ const L=billList(), x=L.find(v=>v.id===id); if(!x||!x.paid) return; const rec=x.paid[mk]; delete x.paid[mk]; billSave(L); billUndoRec(rec, "m|"+id+"|"+mk); billTwinMark("m", id, mk, null, false); render(); showSub("money","rem"); }
 function billTodayHTML(){
   const A=billAlerts(); if(!A.length) return "";
   return `<div class="card mt bill-alert" style="padding:16px"><div class="card-t"><span class="ti">${ic("alert","s")}</span>Bills to pay</div>
@@ -4536,11 +4621,14 @@ function billsHTML(){
   const sug=BILL_SUGGEST.map((s,i)=>[s,i]).filter(([s])=>!have.has(s[0].toLowerCase()));
   const row=b=>{ const c=billCurrent(b), d=billDays(c.due), late=d<0, soon=d>=0&&d<=3, lastPaid=Object.keys(b.paid||{}).sort().pop();
     if(billEditId===b.id) return `<div class="iou soon">${billFormHTML(b)}<div id="bfConfirm"></div><div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn lime sm" onclick="billAskSave()">Save</button><button class="btn ghost sm" onclick="billCancel()">Cancel</button><button class="btn ghost sm" style="margin-left:auto;color:var(--coral)" onclick="billDel('${b.id}')">Delete</button></div></div>`;
-    return `<div class="iou ${late?"late":soon?"soon":""}"><div class="iou-top"><div><b>${escapeHtml(b.name)}</b><small>${b.type==="card"?"Credit card":"Bill"} · day ${b.day} · ${escapeHtml(billDueTxt(d))} (${c.due.getDate()} ${c.due.toLocaleString("en",{month:"short"})})</small></div><div class="iou-amt">${escapeHtml(billAmtTxt(b))}</div></div>
+    const tw=billTwin("m", b.id, c.mk), tb=tw&&((getJSON(tw.wk,{}).bills||[])[tw.i]), amtT=tb&&+tb.amt>0?fmtIn(+tb.amt, tb.cur||b.cur||"INR"):billAmtTxt(b);
+    return `<div class="iou ${late?"late":soon?"soon":""}"><div class="iou-top"><div><b>${escapeHtml(b.name)}</b><small>${b.type==="card"?"Credit card":"Bill"} · day ${b.day} · ${escapeHtml(billDueTxt(d))} (${c.due.getDate()} ${c.due.toLocaleString("en",{month:"short"})})</small></div><div class="iou-amt">${escapeHtml(amtT)}</div></div>
       ${billPayRow('m',b.id,c.mk,Number(b.amt)||0,b.cur||"INR",b.type==="card")}<div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="btn lime sm" onclick="billPayAsk('m','${b.id}','${c.mk}')">Paid ✓</button><button class="btn ghost sm" onclick="billStart('${b.id}')">Edit</button>
       ${lastPaid?`<small class="hint" style="margin-left:auto;align-self:center">Last paid ${escapeHtml(lastPaid)}${(b.paid[lastPaid]&&b.paid[lastPaid].amt)?" · "+escapeHtml(fmtIn(b.paid[lastPaid].amt,b.paid[lastPaid].cur)):""} · <a href="#" onclick="event.preventDefault();billUndo('${b.id}','${lastPaid}')">undo</a></small>`:""}</div></div>`; };
   return `<div class="card" style="padding:16px"><div class="pt-s">Bills & credit cards</div>
     <p class="hint" style="margin:2px 0 10px">You get a reminder 3 days before and on the due day: on Today, and as a phone notification if you allow it. Tap <b>Paid ✓</b> once paid; it comes back next month.</p>
+    <label class="pf-r dp-sw"><span>Show what's due in the next 7 days when I open the app (once a day)</span><input type="checkbox" ${localStorage.getItem("due_pop_off")==="1"?"":"checked"} onchange="duePopOff(!this.checked)" aria-label="Show what's due when I open the app"></label>
+    <div class="row" style="margin:0 0 10px"><button class="btn ghost sm" onclick="duePopMaybe(true)">${ic("alert","s")}What's due in the next 7 days</button></div>
     ${L.length?L.map(row).join(""):`<p class="hint">No bills yet. Add your cards and monthly bills below.</p>`}
     ${billEditId==="new"?`<div class="iou soon" style="margin-top:10px">${billFormHTML()}<div id="bfConfirm"></div><div class="row" style="margin-top:10px"><button class="btn lime sm" onclick="billAskSave()">Add</button><button class="btn ghost sm" onclick="billCancel()">Cancel</button></div></div>`
       :`<button class="btn lime" style="margin-top:10px;width:100%" onclick="billStart('new')">+ Add a bill or card</button>`}
@@ -6404,7 +6492,7 @@ function addBill(){
   const data=weeklyData(viewWeekDate); data.bills.push({name,amt,due,paid:false,...readCur("billCur")}); saveWeekly(viewWeekDate,data);
   flashNew="#billList .li:last-child"; render();
 }
-function toggleBill(i){ const data=weeklyData(viewWeekDate); data.bills[i].paid=!data.bills[i].paid; saveWeekly(viewWeekDate,data); render(); if(data.bills[i].paid) pulseAt(`#billList .li:nth-child(${i+1}) .ck`); }
+function toggleBill(i){ const data=weeklyData(viewWeekDate); data.bills[i].paid=!data.bills[i].paid; saveWeekly(viewWeekDate,data); billTwinMark("w", weekKey(viewWeekDate), i, {date:ymd(new Date())}, data.bills[i].paid); render(); if(data.bills[i].paid) pulseAt(`#billList .li:nth-child(${i+1}) .ck`); }
 function delBill(i){ const data=weeklyData(viewWeekDate); data.bills.splice(i,1); saveWeekly(viewWeekDate,data); render(); }
 function setWeeklyField(f,v){ const data=weeklyData(viewWeekDate); data[f]=v; saveWeekly(viewWeekDate,data); }
 
@@ -7383,7 +7471,7 @@ function doRestore(e){
       if(!data || typeof data!=="object" || Array.isArray(data) || !Object.keys(data).some(k=>/^(daily_|acc_v1|stmt_tx_v1|plan_v1|payment_tracker_v2|currency)/.test(k))){ showSave("That file isn't a planner backup"); return; }
       if(!window.claude && !confirm("This replaces the planner data on this phone with the backup. Your AI key, Gmail settings and photo stay on this phone. Continue?")) return;
       /* things that live only on this phone (keys, photo) stay unless the backup has its own copy */
-      const dk=localStorage.getItem("dk"), keep={}; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(/^(cl_|g_apppass|ai_v|g_client_id|profile_photo|fp_onboarding)/.test(k) && !(k in data)) keep[k]=localStorage.getItem(k); } localStorage.clear(); Object.entries(keep).forEach(([k,v])=>localStorage.setItem(k,v));
+      const dk=localStorage.getItem("dk"), keep={}; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(/^(cl_|g_apppass|ai_v|g_client_id|profile_photo|fp_onboarding|due_pop_)/.test(k) && !(k in data)) keep[k]=localStorage.getItem(k); } localStorage.clear(); Object.entries(keep).forEach(([k,v])=>localStorage.setItem(k,v));
       Object.entries(data).forEach(([k,v])=>localStorage.setItem(k, typeof v==="string"?v:JSON.stringify(v)));
       if(dk!==null && !data.dk) localStorage.setItem("dk",dk);
       closeModal("dataModal"); init(); showSave("Restored successfully");
